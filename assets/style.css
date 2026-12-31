@@ -1066,6 +1066,26 @@ body.collector .egg-status {
   color: var(--text);
 }
 
+.bubble-link {
+  color: var(--green);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.bubble-link:hover {
+  color: #ffffff;
+  background: rgba(30, 215, 96, 0.18);
+}
+
+.bubble-link:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
 .bubble-sign {
   display: block;
   font-size: 10px;

@@ -434,11 +434,29 @@
     'В первоисточнике страницы спрятано больше, чем видит глаз. Загляни в консоль.',
     'Я видел, как начинался 2026-й. Потом начался 2027-й. Я всё ещё здесь, на всякий случай.',
     'Моя бронза переживёт и этот год. Чего и вам желаю — но не в бронзе, а в здравии.',
-    'Итоги года — ниже. Я бы сказал, что это летопись, но я скромен.'
+    'Итоги года — ниже. Я бы сказал, что это летопись, но я скромен.',
+    { pre: 'Слышишь, как звенит бронза? Это ', link: 'ZOV', href: 'https://muz.lc/JFvWg', post: ' — нажми, и эпоха зазвучит.' }
   ];
 
   let misterLine = -1;
   let bubbleTimer = 0;
+
+  function renderMisterLine(line) {
+    while (bubbleText.firstChild) bubbleText.removeChild(bubbleText.firstChild);
+    if (typeof line === 'string') {
+      bubbleText.textContent = line;
+      return;
+    }
+    if (line.pre) bubbleText.appendChild(document.createTextNode(line.pre));
+    const link = document.createElement('a');
+    link.className = 'bubble-link';
+    link.href = line.href;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = line.link;
+    bubbleText.appendChild(link);
+    if (line.post) bubbleText.appendChild(document.createTextNode(line.post));
+  }
 
   function hideBubble() {
     if (bubbleTimer) {
@@ -454,7 +472,7 @@
       ? Math.floor(Math.random() * MISTER_LINES.length)
       : (misterLine + 1) % MISTER_LINES.length;
     misterLine = next;
-    bubbleText.textContent = MISTER_LINES[next];
+    renderMisterLine(MISTER_LINES[next]);
     bubble.hidden = false;
     bubble.classList.toggle('bubble-left', side !== 'right');
     bubble.classList.toggle('bubble-right', side === 'right');
