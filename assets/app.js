@@ -281,11 +281,14 @@
         intro.hidden = false;
         caption.textContent = DEFAULT_CAPTION;
         screen.classList.remove('started', 'playing');
+        document.body.classList.remove('cursor-hidden');
       });
     }
   }
 
   function showLoader() {
+    // подарок открыт — прячем курсор по всей странице (на ПК)
+    document.body.classList.add('cursor-hidden');
     intro.hidden = true;
     replay.hidden = true;
     loader.hidden = false;
