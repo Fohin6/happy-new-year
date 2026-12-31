@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#070d26">
+  <meta name="description" content="Новогоднее поздравление с сюрпризом.">
+  <title>С Новым годом!</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b1740'/%3E%3Cpath d='M32 9l5.8 15.2L53 30l-15.2 5.8L32 51l-5.8-15.2L11 30l15.2-5.8z' fill='%23ffd166'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <canvas id="snow" aria-hidden="true"></canvas>
+
+  <div class="bg" aria-hidden="true">
+    <span class="blob blob-1"></span>
+    <span class="blob blob-2"></span>
+    <span class="blob blob-3"></span>
+  </div>
+
+  <!-- декоративные символы -->
+  <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+    <symbol id="sym-flake" viewBox="0 0 100 100">
+      <g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round">
+        <path d="M50 8v84M14 29l72 42M86 29L14 71"/>
+        <path d="M50 22l-8-8M50 22l8-8M50 78l-8 8M50 78l8 8"/>
+        <path d="M25 36l-3-11M25 36l11 2M75 36l3-11M75 36l-11 2M25 64l-3 11M25 64l11-2M75 64l3 11M75 64l-11-2"/>
+      </g>
+    </symbol>
+    <symbol id="sym-gift" viewBox="0 0 64 64">
+      <g fill="none" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">
+        <rect x="10" y="27" width="44" height="27" rx="4"/>
+        <rect x="6" y="18" width="52" height="10" rx="3"/>
+        <path d="M32 18v36"/>
+        <path d="M32 18c-4-8-14-10-14-2 0 3 5 2 14 2zm0 0c4-8 14-10 14-2 0 3-5 2-14 2z"/>
+      </g>
+    </symbol>
+  </svg>
+
+  <div class="top">
+    <svg class="garland" id="garland" viewBox="0 0 1200 84" aria-hidden="true" preserveAspectRatio="xMidYMid meet"></svg>
+  </div>
+
+  <main class="page">
+    <section class="card" aria-labelledby="title">
+      <header class="greeting">
+        <p class="eyebrow"><span aria-hidden="true">✦</span> Новогоднее поздравление <span aria-hidden="true">✦</span></p>
+        <h1 id="title">С Новым годом!</h1>
+        <p class="lead">Пусть новый, 2027-й, принесёт счастье, тепло и исполнение желаний.</p>
+      </header>
+
+      <div class="screen" id="screen">
+        <video id="video" playsinline preload="metadata">
+          <source src="assets/greeting.mp4" type="video/mp4">
+          Ваш браузер не поддерживает воспроизведение видео.
+        </video>
+
+        <div class="overlay" id="overlay">
+          <div class="poster" aria-hidden="true">
+            <span class="glow"></span>
+            <svg class="flake flake-1"><use href="#sym-flake"/></svg>
+            <svg class="flake flake-2"><use href="#sym-flake"/></svg>
+            <svg class="flake flake-3"><use href="#sym-flake"/></svg>
+            <span class="star star-1">✦</span>
+            <span class="star star-2">✦</span>
+            <span class="star star-3">✦</span>
+            <span class="star star-4">✧</span>
+          </div>
+
+          <div class="intro" id="intro">
+            <span class="hook"><i aria-hidden="true"></i>1 непрочитанное послание</span>
+            <p class="intro-title">Для вас есть подарок</p>
+            <p class="intro-text">Нажмите, чтобы посмотреть, что внутри</p>
+            <button class="cta" id="openBtn" type="button">
+              <svg class="cta-icon" aria-hidden="true"><use href="#sym-gift"/></svg>
+              <span>Открыть подарок</span>
+            </button>
+            <p class="intro-note" id="timerNote">Подарок ждёт ещё <strong id="timer">05:00</strong></p>
+          </div>
+
+          <div class="loader" id="loader" hidden>
+            <span class="spinner" aria-hidden="true"></span>
+            <p class="loader-text" id="loaderText">Зажигаем гирлянды…</p>
+            <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bar"><span id="barFill"></span></div>
+            <span class="percent" id="percent">0%</span>
+          </div>
+
+          <div class="replay" id="replay" hidden>
+            <button class="replay-btn" id="replayBtn" type="button" aria-label="Посмотреть ещё раз">
+              <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M12 5a7 7 0 1 0 6.6 9.3l-1.9-.6A5 5 0 1 1 12 7c1.2 0 2.3.4 3.2 1.1L12.5 10H19V3.5l-2.5 2.4A7 7 0 0 0 12 5z" fill="currentColor"/></svg>
+            </button>
+            <p>Посмотреть ещё раз</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="meta">
+        <p class="caption" id="caption">Подарок уже ждёт — осталось только нажать</p>
+        <span class="badge" aria-label="2027 год">2027</span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">С теплом и волшебством <span aria-hidden="true">✦</span> Новый год</footer>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>
