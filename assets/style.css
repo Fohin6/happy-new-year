@@ -1,12 +1,12 @@
 :root {
-  --text: #f3f6ff;
-  --muted: rgba(243, 246, 255, 0.72);
+  --text: #23262b;
+  --muted: #5d636d;
   --gold-1: #fff3c4;
   --gold-2: #ffd166;
   --gold-3: #ffb703;
-  --red: #ff5d73;
-  --green: #5ee6a8;
-  --line: rgba(255, 214, 130, 0.24);
+  --red: #e5485f;
+  --green: #2fae7a;
+  --line: rgba(35, 38, 43, 0.1);
 }
 
 * { box-sizing: border-box; }
@@ -21,7 +21,7 @@ body {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  background: #060b24;
+  background: #e9ecef;
   color: var(--text);
   font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -35,7 +35,7 @@ body {
   overflow: hidden;
 }
 
-/* ---------- фон и снег ---------- */
+/* ---------- бело-серый зимний фон и снег ---------- */
 
 .bg {
   position: fixed;
@@ -44,8 +44,8 @@ body {
   overflow: hidden;
   pointer-events: none;
   background:
-    radial-gradient(1000px 560px at 50% -12%, rgba(255, 209, 102, 0.14), transparent 62%),
-    linear-gradient(180deg, #060b24 0%, #0a1540 46%, #101f52 78%, #16265e 100%);
+    radial-gradient(900px 520px at 50% -10%, rgba(255, 255, 255, 0.95), transparent 62%),
+    linear-gradient(180deg, #e5e8ec 0%, #f2f3f5 42%, #e4e7eb 76%, #d4d8de 100%);
 }
 
 .bg::after {
@@ -53,15 +53,14 @@ body {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(80% 40% at 50% 108%, rgba(206, 226, 255, 0.24), transparent 70%),
-    linear-gradient(180deg, transparent 62%, rgba(6, 11, 36, 0.55) 100%);
+    radial-gradient(85% 42% at 50% 108%, rgba(255, 255, 255, 0.9), transparent 70%),
+    linear-gradient(180deg, transparent 62%, rgba(168, 175, 186, 0.22) 100%);
 }
 
 .blob {
   position: absolute;
   border-radius: 50%;
   filter: blur(95px);
-  opacity: 0.42;
   animation: drift 20s ease-in-out infinite alternate;
 }
 
@@ -70,7 +69,8 @@ body {
   height: 480px;
   left: -160px;
   top: -130px;
-  background: #5b3fe0;
+  background: #bcc3cd;
+  opacity: 0.6;
 }
 
 .blob-2 {
@@ -78,8 +78,8 @@ body {
   height: 440px;
   right: -170px;
   top: 14%;
-  background: #c0392b;
-  opacity: 0.3;
+  background: #d3d7dd;
+  opacity: 0.7;
   animation-delay: -7s;
 }
 
@@ -88,8 +88,8 @@ body {
   height: 420px;
   left: 24%;
   bottom: -240px;
-  background: #0e8f8a;
-  opacity: 0.38;
+  background: #aab2bd;
+  opacity: 0.5;
   animation-delay: -13s;
 }
 
@@ -164,12 +164,12 @@ body {
   width: min(860px, 100%);
   padding: 30px 28px 20px;
   border-radius: 32px;
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.035) 55%, rgba(255, 255, 255, 0.06) 100%);
-  border: 1px solid var(--line);
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.66) 55%, rgba(250, 251, 252, 0.8) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.95);
   box-shadow:
-    0 44px 100px -44px rgba(0, 0, 0, 0.95),
-    0 0 90px -30px rgba(255, 183, 3, 0.35),
-    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    0 42px 90px -44px rgba(44, 51, 64, 0.5),
+    0 0 0 1px rgba(38, 43, 51, 0.06),
+    inset 0 1px 0 #ffffff;
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
 }
@@ -191,12 +191,13 @@ body {
   font-weight: 700;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: var(--gold-2);
+  color: #9a6700;
 }
 
 .eyebrow span {
   font-size: 13px;
   letter-spacing: 0;
+  color: #c9913a;
   animation: twinkle 2.6s ease-in-out infinite;
 }
 
@@ -207,12 +208,12 @@ body {
   font-size: clamp(38px, 6.6vw, 62px);
   line-height: 1.04;
   letter-spacing: 0.005em;
-  background: linear-gradient(180deg, #fffbe8 0%, #ffe7a0 38%, #ffc53d 72%, #f59e0b 100%);
+  background: linear-gradient(180deg, #7a4e10 0%, #a56d16 34%, #d49a2a 68%, #9a6208 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 6px 22px rgba(255, 183, 3, 0.32));
+  filter: drop-shadow(0 5px 14px rgba(212, 154, 42, 0.25));
 }
 
 .lead {
@@ -231,11 +232,14 @@ body {
   width: 100%;
   border-radius: 20px;
   overflow: hidden;
-  background: #030616;
-  border: 1px solid rgba(255, 214, 130, 0.28);
-  box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.9), 0 0 50px -22px rgba(255, 183, 3, 0.5);
+  background: #101214;
+  border: 1px solid rgba(32, 36, 42, 0.16);
+  box-shadow: 0 28px 58px -28px rgba(24, 28, 36, 0.6);
   isolation: isolate;
 }
+
+/* проигрыватель никак не проявляет себя: без нативных контролов и курсора */
+.screen.playing { cursor: none; }
 
 .screen video {
   position: absolute;
@@ -244,9 +248,11 @@ body {
   height: 100%;
   display: block;
   object-fit: contain;
-  background: #000;
+  background: #101214;
   opacity: 0;
   transition: opacity 0.35s ease;
+  pointer-events: none;
+  cursor: none;
 }
 
 .screen.started video { opacity: 1; }
@@ -258,10 +264,10 @@ body {
   display: grid;
   place-items: center;
   background:
-    radial-gradient(72% 95% at 50% 0%, rgba(255, 209, 102, 0.24), transparent 62%),
-    radial-gradient(90% 90% at 88% 100%, rgba(255, 93, 115, 0.24), transparent 62%),
-    radial-gradient(80% 80% at 8% 100%, rgba(94, 230, 168, 0.16), transparent 60%),
-    linear-gradient(160deg, #0d1b4a 0%, #11143a 52%, #1c0f35 100%);
+    radial-gradient(72% 95% at 50% 0%, rgba(240, 196, 104, 0.26), transparent 62%),
+    radial-gradient(90% 90% at 88% 100%, rgba(229, 72, 95, 0.2), transparent 62%),
+    radial-gradient(80% 80% at 8% 100%, rgba(255, 255, 255, 0.12), transparent 60%),
+    linear-gradient(160deg, #494d55 0%, #2f3238 52%, #1f2227 100%);
   transition: opacity 0.4s ease, background-color 0.3s ease;
 }
 
@@ -271,7 +277,7 @@ body {
 }
 
 .screen.replay .overlay {
-  background: rgba(5, 8, 26, 0.82);
+  background: rgba(20, 22, 26, 0.82);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
 }
@@ -293,18 +299,18 @@ body {
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(255, 209, 102, 0.22), rgba(255, 209, 102, 0.05) 55%, transparent 72%);
+  background: radial-gradient(closest-side, rgba(240, 196, 104, 0.24), rgba(240, 196, 104, 0.06) 55%, transparent 72%);
 }
 
 .flake {
   position: absolute;
-  color: #d6e6ff;
-  opacity: 0.16;
+  color: #ffffff;
+  opacity: 0.17;
   animation: float 9s ease-in-out infinite alternate;
 }
 
 .flake-1 { width: 30%; right: 4%; top: 12%; transform: rotate(12deg); }
-.flake-2 { width: 20%; left: 5%; bottom: 6%; opacity: 0.11; animation-delay: -3s; transform: rotate(-14deg); }
+.flake-2 { width: 20%; left: 5%; bottom: 6%; opacity: 0.12; animation-delay: -3s; transform: rotate(-14deg); }
 .flake-3 { width: 14%; left: 16%; top: 10%; opacity: 0.1; animation-delay: -6s; }
 
 @keyframes float {
@@ -314,7 +320,7 @@ body {
 
 .star {
   position: absolute;
-  color: var(--gold-2);
+  color: #ffd166;
   line-height: 1;
   text-shadow: 0 0 12px rgba(255, 209, 102, 0.8);
   animation: twinkle 3s ease-in-out infinite;
@@ -326,7 +332,7 @@ body {
 .star-3 { left: 22%; bottom: 18%; font-size: 10px; animation-delay: -1.6s; }
 .star-4 { right: 9%; bottom: 22%; font-size: 16px; animation-delay: -2.2s; }
 
-/* стартовый экран */
+/* стартовый экран с «крючком» */
 
 .intro {
   position: relative;
@@ -339,8 +345,6 @@ body {
   text-align: center;
 }
 
-/* «крючок»: непрочитанное послание */
-
 .hook {
   display: inline-flex;
   align-items: center;
@@ -351,23 +355,23 @@ body {
   font-weight: 700;
   letter-spacing: 0.04em;
   color: #ffd9df;
-  background: rgba(255, 93, 115, 0.16);
-  border: 1px solid rgba(255, 93, 115, 0.48);
-  box-shadow: 0 0 26px -8px rgba(255, 93, 115, 0.75);
+  background: rgba(229, 72, 95, 0.24);
+  border: 1px solid rgba(255, 130, 148, 0.55);
+  box-shadow: 0 0 26px -8px rgba(229, 72, 95, 0.8);
 }
 
 .hook i {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #ff5d73;
+  background: #ff6b80;
   animation: pingDot 1.8s ease-out infinite;
 }
 
 @keyframes pingDot {
-  0%   { box-shadow: 0 0 0 0 rgba(255, 93, 115, 0.75); }
-  70%  { box-shadow: 0 0 0 6px rgba(255, 93, 115, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(255, 93, 115, 0); }
+  0%   { box-shadow: 0 0 0 0 rgba(255, 107, 128, 0.8); }
+  70%  { box-shadow: 0 0 0 6px rgba(255, 107, 128, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 107, 128, 0); }
 }
 
 .intro-title {
@@ -376,20 +380,20 @@ body {
   font-size: clamp(22px, 3.4vw, 31px);
   font-weight: 700;
   line-height: 1.15;
-  color: #fff6dc;
-  text-shadow: 0 3px 20px rgba(255, 183, 3, 0.38);
+  color: #fff8e7;
+  text-shadow: 0 3px 20px rgba(0, 0, 0, 0.4);
 }
 
 .intro-text {
   margin: 0;
   font-size: 14px;
-  color: rgba(243, 246, 255, 0.84);
+  color: rgba(255, 255, 255, 0.88);
 }
 
 .intro-note {
   margin: 1px 0 0;
   font-size: 12.5px;
-  color: rgba(243, 246, 255, 0.62);
+  color: rgba(255, 255, 255, 0.66);
 }
 
 .intro-note strong {
@@ -487,9 +491,9 @@ body {
   width: 46px;
   height: 46px;
   border-radius: 50%;
-  border: 3px solid rgba(255, 255, 255, 0.16);
+  border: 3px solid rgba(255, 255, 255, 0.2);
   border-top-color: var(--gold-2);
-  border-right-color: var(--red);
+  border-right-color: #ff7b8f;
   animation: spin 0.9s linear infinite;
 }
 
@@ -499,14 +503,14 @@ body {
   margin: 0;
   min-height: 1.3em;
   font-size: 14px;
-  color: rgba(243, 246, 255, 0.88);
+  color: rgba(255, 255, 255, 0.9);
 }
 
 .bar {
   width: 100%;
   height: 6px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.13);
+  background: rgba(255, 255, 255, 0.16);
   overflow: hidden;
 }
 
@@ -522,7 +526,7 @@ body {
 .percent {
   font-size: 13px;
   font-variant-numeric: tabular-nums;
-  color: rgba(255, 224, 138, 0.8);
+  color: rgba(255, 224, 138, 0.85);
 }
 
 /* повтор */
@@ -541,7 +545,7 @@ body {
   margin: 0;
   font-size: 14.5px;
   font-weight: 600;
-  color: rgba(243, 246, 255, 0.92);
+  color: rgba(255, 255, 255, 0.94);
 }
 
 .replay-btn {
@@ -582,7 +586,7 @@ body {
   margin: 0;
   font-size: 13.5px;
   line-height: 1.45;
-  color: rgba(243, 246, 255, 0.62);
+  color: #6b7280;
 }
 
 .badge {
@@ -591,9 +595,9 @@ body {
   font-size: 12.5px;
   font-weight: 800;
   letter-spacing: 0.1em;
-  color: #ffe08a;
-  background: rgba(255, 183, 3, 0.12);
-  border: 1px solid rgba(255, 209, 102, 0.4);
+  color: #8a5a12;
+  background: rgba(212, 154, 42, 0.14);
+  border: 1px solid rgba(180, 130, 40, 0.42);
   border-radius: 10px;
 }
 
@@ -606,10 +610,10 @@ body {
   text-align: center;
   font-size: 12.5px;
   letter-spacing: 0.04em;
-  color: rgba(243, 246, 255, 0.45);
+  color: #7c828c;
 }
 
-.foot span { color: var(--gold-2); }
+.foot span { color: #b7791f; }
 
 /* ---------- адаптивность ---------- */
 

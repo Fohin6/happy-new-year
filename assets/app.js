@@ -45,6 +45,12 @@
         if (f.x > sw + 6) f.x = -6;
         if (f.x < -6) f.x = sw + 6;
       }
+      // серая тень + белая снежинка, чтобы снег было видно на светлом фоне
+      sctx.beginPath();
+      sctx.arc(f.x, f.y + 0.8, f.r + 1.1, 0, Math.PI * 2);
+      sctx.fillStyle = 'rgba(88, 97, 112, 0.26)';
+      sctx.fill();
+
       sctx.beginPath();
       sctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
       sctx.fillStyle = 'rgba(255,255,255,' + f.alpha + ')';
@@ -64,12 +70,12 @@
     if (!svg) return;
 
     const NS = 'http://www.w3.org/2000/svg';
-    const colors = ['#ff5d73', '#ffd166', '#5ee6a8', '#6cc8ff', '#c79bff'];
+    const colors = ['#e5485f', '#e6a817', '#2fae7a', '#e8743b', '#c9913a'];
 
     const wire = document.createElementNS(NS, 'path');
     wire.setAttribute('d', 'M0 8 Q150 72 300 8 Q450 72 600 8 Q750 72 900 8 Q1050 72 1200 8');
     wire.setAttribute('fill', 'none');
-    wire.setAttribute('stroke', 'rgba(255,255,255,0.3)');
+    wire.setAttribute('stroke', 'rgba(88, 95, 106, 0.45)');
     wire.setAttribute('stroke-width', '2');
     wire.setAttribute('stroke-linecap', 'round');
     svg.appendChild(wire);
@@ -91,7 +97,7 @@
         cap.setAttribute('width', 6.4);
         cap.setAttribute('height', 6);
         cap.setAttribute('rx', 1.6);
-        cap.setAttribute('fill', '#27305c');
+        cap.setAttribute('fill', '#5b626d');
 
         const halo = document.createElementNS(NS, 'circle');
         halo.setAttribute('cx', cx);
@@ -218,8 +224,6 @@
   }
 
   function startPlayback() {
-    video.controls = true;
-
     let revealed = false;
     const reveal = () => {
       if (revealed) return;
@@ -244,7 +248,6 @@
         intro.hidden = false;
         caption.textContent = DEFAULT_CAPTION;
         screen.classList.remove('started', 'playing');
-        video.controls = false;
       });
     }
   }
@@ -274,7 +277,6 @@
   });
 
   video.addEventListener('ended', () => {
-    video.controls = false;
     screen.classList.remove('playing');
     screen.classList.add('replay');
     loader.hidden = true;
@@ -283,16 +285,21 @@
     caption.textContent = 'Хотите посмотреть ещё раз?';
   });
 
-  // клик по видео (вне нативных контролов) ставит на паузу / продолжает
-  video.addEventListener('click', (e) => {
+  // нативных контролов у видео нет: клик по кадру ставит на паузу / продолжает
+  video.addEventListener('click', () => {
     if (!screen.classList.contains('playing')) return;
-    // нижняя полоса ~56px — зона нативных контролов
-    const rect = video.getBoundingClientRect();
-    if (e.clientY > rect.bottom - 56) return;
     if (video.paused) {
       video.play().catch(() => {});
     } else {
       video.pause();
     }
+  });
+
+  /* ======================= попытка закрыть вкладку ======================= */
+
+  window.addEventListener('beforeunload', (e) => {
+    // браузер покажет своё стандартное окно «Покинуть страницу?»
+    e.preventDefault();
+    e.returnValue = '';
   });
 })();
