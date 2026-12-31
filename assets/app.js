@@ -974,11 +974,13 @@
 
   /* ======================= звуки мемов ======================= */
 
-  // Нажатие на карточку мема запускает короткий синтезированный звук (Web Audio)
-  // и озвучку фразы встроенным голосом браузера — без сторонних аудиофайлов.
+  // Нажатие на карточку мема запускает его звук: если для мема есть запись
+  // в assets/sounds — играет она, а для остальных звук синтезируется (Web Audio)
+  // и фраза озвучивается встроенным голосом браузера.
   let audioCtx = null;
   let noiseBuffer = null;
   let activeSound = null;
+  let memeAudio = null;
   let speechToken = 0;
   let soundCard = null;
   let soundCardTimer = 0;
@@ -1126,11 +1128,32 @@
     }, ms || 1800);
   }
 
+  function getMemeAudio() {
+    if (!memeAudio) {
+      try {
+        memeAudio = document.createElement('audio');
+        memeAudio.preload = 'auto';
+      } catch (e) {
+        memeAudio = null;
+      }
+    }
+    return memeAudio;
+  }
+
+  function stopMemeAudio() {
+    if (!memeAudio) return;
+    try {
+      memeAudio.pause();
+      memeAudio.currentTime = 0;
+    } catch (e) { /* ещё не загружен */ }
+  }
+
   function stopMemeSound() {
     speechToken += 1;
     try {
       if ('speechSynthesis' in window && window.speechSynthesis) window.speechSynthesis.cancel();
     } catch (e) { /* без голоса */ }
+    stopMemeAudio();
     if (activeSound && audioCtx) {
       const now = audioCtx.currentTime;
       const old = activeSound;
@@ -1146,6 +1169,22 @@
     }
   }
 
+  // записи, присланные для мемов (лежат в assets/sounds)
+  const MEME_AUDIO = {
+    kolbasenko: 'assets/sounds/kolbasenko.mp3',
+    phone: 'assets/sounds/phone.mp3',
+    pibble: 'assets/sounds/pibble.mp3',
+    cheremsha: 'assets/sounds/cheremsha.mp3',
+    fruits: 'assets/sounds/fruits.mp3',
+    sixseven: 'assets/sounds/sixseven.mp3',
+    haaland: 'assets/sounds/haaland.mp3',
+    mbappe: 'assets/sounds/mbappe.mp3',
+    mognu: 'assets/sounds/mognu.mp3',
+    dog: 'assets/sounds/dog.mp3'
+  };
+
+  // синтезированные звуки: запасной вариант для записей и основной —
+  // для мемов, к которым записей пока нет (Панч, «Муся, это ты?», Пухососы, Зазеркалье, Игорь Синяк)
   const MEME_SOUNDS = {
     // 01. Данил Колбасенко — мальчик просто прокричал своё имя
     kolbasenko: {
@@ -1331,11 +1370,9 @@
     }
   };
 
-  function playMemeSound(key, card) {
+  function playSynth(key, card, token) {
     const spec = MEME_SOUNDS[key];
     if (!spec) return;
-    stopMemeSound();
-    const token = speechToken;
     const ctx = getAudio();
     if (ctx) {
       try {
@@ -1352,11 +1389,54 @@
     markSounding(card, spec.dur);
   }
 
+  function playMemeSound(key, card) {
+    if (!MEME_AUDIO[key] && !MEME_SOUNDS[key]) return;
+    stopMemeSound();
+    const token = speechToken;
+    const file = MEME_AUDIO[key];
+
+    if (file) {
+      const audio = getMemeAudio();
+      if (audio) {
+        let fellBack = false;
+        const fallback = () => {
+          if (fellBack || token !== speechToken) return;
+          fellBack = true;
+          if (MEME_SOUNDS[key]) playSynth(key, card, token);
+        };
+
+        audio.onloadedmetadata = () => {
+          if (soundCard !== card || token !== speechToken) return;
+          const d = isFinite(audio.duration) ? audio.duration : 6;
+          markSounding(card, Math.max(1200, Math.min(60000, d * 1000 + 250)));
+        };
+        audio.onended = () => {
+          if (soundCard === card) markSounding(null);
+        };
+        audio.onerror = fallback;
+
+        audio.src = file;
+        try { audio.currentTime = 0; } catch (e) { /* сбросится при загрузке */ }
+        markSounding(card, 6000);
+        const promise = audio.play();
+        if (promise && typeof promise.catch === 'function') {
+          promise.catch((err) => {
+            // AbortError — просто переключились на другой звук
+            if (!err || err.name !== 'AbortError') fallback();
+          });
+        }
+        return;
+      }
+    }
+
+    playSynth(key, card, token);
+  }
+
   function initMemeSounds() {
     const cards = Array.from(document.querySelectorAll('.meme-card'));
     cards.forEach((card) => {
       const key = card.getAttribute('data-meme');
-      if (!key || !MEME_SOUNDS[key]) return;
+      if (!key || (!MEME_AUDIO[key] && !MEME_SOUNDS[key])) return;
       const title = card.querySelector('h4');
       card.classList.add('is-soundable');
       card.setAttribute('role', 'button');
