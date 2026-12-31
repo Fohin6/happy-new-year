@@ -1452,6 +1452,62 @@
     });
   }
 
+  /* ---------- видео «Династия» ---------- */
+
+  const dynastyBtn = document.getElementById('dynastyBtn');
+  const mediaModal = document.getElementById('mediaModal');
+  const mediaVideo = document.getElementById('mediaVideo');
+  const mediaClose = document.getElementById('mediaClose');
+
+  function openMediaModal() {
+    if (!mediaModal) return;
+    mediaModal.hidden = false;
+    document.body.classList.add('modal-open');
+    if (mediaVideo) {
+      try { mediaVideo.currentTime = 0; } catch (e) { /* метаданные ещё не загружены */ }
+      const promise = mediaVideo.play();
+      if (promise && typeof promise.catch === 'function') promise.catch(() => {});
+    }
+    if (mediaClose) mediaClose.focus();
+  }
+
+  function closeMediaModal() {
+    if (!mediaModal || mediaModal.hidden) return;
+    mediaModal.hidden = true;
+    document.body.classList.remove('modal-open');
+    if (mediaVideo) {
+      try { mediaVideo.pause(); } catch (e) { /* уже остановлено */ }
+    }
+    if (dynastyBtn) dynastyBtn.focus();
+  }
+
+  if (dynastyBtn) dynastyBtn.addEventListener('click', openMediaModal);
+
+  // клик по тёмной области за кадром закрывает видео
+  if (mediaModal) {
+    mediaModal.addEventListener('click', (e) => {
+      if (e.target === mediaModal) closeMediaModal();
+    });
+  }
+
+  if (mediaClose) mediaClose.addEventListener('click', closeMediaModal);
+
+  // клик по кадру ставит видео на паузу / продолжает, как и у основного видео
+  if (mediaVideo) {
+    mediaVideo.addEventListener('click', () => {
+      if (mediaVideo.paused) {
+        const promise = mediaVideo.play();
+        if (promise && typeof promise.catch === 'function') promise.catch(() => {});
+      } else {
+        mediaVideo.pause();
+      }
+    });
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && mediaModal && !mediaModal.hidden) closeMediaModal();
+  });
+
   /* ---------- обработчики подарка ---------- */
 
   openBtn.addEventListener('click', () => {

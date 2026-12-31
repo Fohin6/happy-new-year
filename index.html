@@ -9,7 +9,7 @@
   <meta name="description" content="Новогоднее поздравление с сюрпризом.">
   <title>С Новым годом!</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%231ed760'/%3E%3Cpath d='M25 19l22 13-22 13z' fill='%23000'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="assets/style.css?v=7">
+  <link rel="stylesheet" href="assets/style.css?v=8">
 </head>
 <body>
   <canvas id="snow" aria-hidden="true"></canvas>
@@ -112,7 +112,7 @@
       <header class="results-head">
         <p class="eyebrow">Итоги года</p>
         <h2 id="resultsTitle">2026: что это было</h2>
-        <p class="lead">Мемы, спорт, космос, культура и главные события — коротко и без лишнего пафоса.</p>
+        <p class="lead">Мемы, ру-медия, спорт, космос, культура и главные события — коротко и без лишнего пафоса.</p>
       </header>
 
       <div class="results-block">
@@ -196,6 +196,39 @@
             <div class="meme-top"><span class="meme-emoji" aria-hidden="true">👵</span><span class="meme-rank">15</span></div>
             <h4>Игорь Синяк</h4>
             <p>Блогер, чей ИИ-портрет в пилотке разыгрывал бабушек и дедушек по всей стране. Теперь он — «общероссийская бабушка».</p>
+          </article>
+        </div>
+      </div>
+
+      <div class="results-block">
+        <div class="results-subhead">
+          <h3>РУ-медия</h3>
+          <span class="count-pill">6</span>
+        </div>
+        <div class="event-grid">
+          <article class="event-card">
+            <span class="event-date">НОВКИ</span>
+            <p>В марте Новки выкатил собственную соцсеть ИТД — без аватарок, зато с эмодзи-кланами и пиксель-баттлами; приложение влетело в топ-20 соцсетей App Store. В декабре он запустил первую премию YouTube-авторов YATZ.</p>
+          </article>
+          <article class="event-card">
+            <span class="event-date">БУСТЕР</span>
+            <p>Вячеслав Бустер провёл свадебный влог с Дариной, объявил о временном уходе из стриминга и в декабре сыграл выставочный теннис с Рублевым и Медведевым.</p>
+          </article>
+          <article class="event-card">
+            <span class="event-date">ЭКСАЙЛ</span>
+            <p>«Ютубер года» SLAY 2026: 6,57 млн подписчиков на YouTube. В апреле вместе с командой запустил мобильного оператора «Добросвязь» на инфраструктуре Билайна.</p>
+          </article>
+          <article class="event-card">
+            <span class="event-date">ПАРАДЕЕВИЧ</span>
+            <p>В мае Парадеевич открыл в Москве смэш-бургерную Lovin и шоурум бренда Abuse. Его Twitch насчитывает больше 2,5 млн подписчиков, а мем про его пальцы — «пальцы Гиппократа» — разошёлся по соцсетям.</p>
+          </article>
+          <article class="event-card">
+            <span class="event-date">ЕГОРИК</span>
+            <p>Взял «Завоз года» SLAY 2026 за разрушение комнат стримеров: воссоздал комнаты Бустера, Братишкина и Аслана, а в декабре разнёс комнату огромными колонками под «Династию» на совместном стриме с Эксайлом.</p>
+          </article>
+          <article class="event-card">
+            <span class="event-date">SLAY-2026</span>
+            <p>Церемония прошла 16 декабря во Дворце Ирины Винер: SLAY King — Дэнжер Лёха, SLAY Queen — morphe_ya, «Ютубер года» — Эксайл, «Завоз года» — Егорик. Онлайн превысил миллион — исторический рекорд русскоязычного Twitch.</p>
           </article>
         </div>
       </div>
@@ -355,6 +388,7 @@
     <p class="foot-line">С теплом и волшебством <span aria-hidden="true">✦</span> Тайный Санта</p>
     <p class="egg-status" id="eggStatus" hidden></p>
     <p class="stats" id="stats" hidden></p>
+    <button class="dynasty" id="dynastyBtn" type="button">ДИНАСТИЯ</button>
   </footer>
 
   <div class="misters" id="misters" aria-label="Говорящий бюст «Некий Мистер П»">
@@ -376,6 +410,13 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="assets/app.js?v=10"></script>
+  <div class="media-modal" id="mediaModal" role="dialog" aria-modal="true" aria-label="Видео «Династия»" hidden>
+    <div class="media-frame">
+      <video class="media-video" id="mediaVideo" src="assets/dynasty.mp4" playsinline preload="metadata" aria-label="Видео «Династия»"></video>
+      <button class="media-close" id="mediaClose" type="button" aria-label="Закрыть видео">×</button>
+    </div>
+  </div>
+
+  <script src="assets/app.js?v=11"></script>
 </body>
 </html>
