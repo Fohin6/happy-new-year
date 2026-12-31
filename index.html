@@ -12,8 +12,17 @@
   <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
+  <canvas id="snow" aria-hidden="true"></canvas>
+
   <!-- декоративные символы -->
   <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+    <symbol id="sym-flake" viewBox="0 0 100 100">
+      <g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round">
+        <path d="M50 8v84M14 29l72 42M86 29L14 71"/>
+        <path d="M50 22l-8-8M50 22l8-8M50 78l-8 8M50 78l8 8"/>
+        <path d="M25 36l-3-11M25 36l11 2M75 36l3-11M75 36l-11 2M25 64l-3 11M25 64l11-2M75 64l3 11M75 64l-11-2"/>
+      </g>
+    </symbol>
     <symbol id="sym-gift" viewBox="0 0 64 64">
       <g fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
         <rect x="10" y="27" width="44" height="27" rx="4"/>
@@ -54,6 +63,9 @@
             <span class="ring ring-2"></span>
             <span class="ring ring-3"></span>
             <svg class="poster-mark" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
+            <svg class="flake flake-1"><use href="#sym-flake"/></svg>
+            <svg class="flake flake-2"><use href="#sym-flake"/></svg>
+            <svg class="flake flake-3"><use href="#sym-flake"/></svg>
           </div>
 
           <div class="intro" id="intro">

@@ -1,6 +1,65 @@
 (() => {
   'use strict';
 
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ======================= снег ======================= */
+
+  const snowCanvas = document.getElementById('snow');
+
+  if (snowCanvas && snowCanvas.getContext) {
+    const sctx = snowCanvas.getContext('2d');
+    let flakes = [];
+    let sw = 0;
+    let sh = 0;
+
+    const makeFlakes = () => {
+      const count = Math.round(Math.min(130, Math.max(40, sw / 11)));
+      flakes = Array.from({ length: count }, () => ({
+        x: Math.random() * sw,
+        y: Math.random() * sh,
+        r: Math.random() * 1.5 + 0.6,
+        speed: Math.random() * 0.4 + 0.2,
+        drift: Math.random() * 0.4 - 0.2,
+        phase: Math.random() * Math.PI * 2,
+        alpha: Math.random() * 0.4 + 0.25
+      }));
+    };
+
+    const drawSnow = (now) => {
+      sctx.clearRect(0, 0, sw, sh);
+      for (const f of flakes) {
+        if (!reduceMotion) {
+          f.y += f.speed * (0.6 + f.r / 2);
+          f.x += f.drift + Math.sin(now / 1400 + f.phase) * 0.2;
+          if (f.y > sh + 6) { f.y = -6; f.x = Math.random() * sw; }
+          if (f.x > sw + 6) f.x = -6;
+          if (f.x < -6) f.x = sw + 6;
+        }
+        sctx.beginPath();
+        sctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        sctx.fillStyle = 'rgba(255,255,255,' + f.alpha + ')';
+        sctx.fill();
+      }
+      if (!reduceMotion) requestAnimationFrame(drawSnow);
+    };
+
+    const resizeSnow = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      sw = window.innerWidth;
+      sh = window.innerHeight;
+      snowCanvas.width = Math.round(sw * dpr);
+      snowCanvas.height = Math.round(sh * dpr);
+      sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      makeFlakes();
+      if (reduceMotion) drawSnow(0);
+    };
+
+    resizeSnow();
+    if (!reduceMotion) requestAnimationFrame(drawSnow);
+    window.addEventListener('resize', resizeSnow);
+  }
+
   /* ======================= счётчик посетителей ======================= */
 
   const COUNTER_BASE = 'https://abacus.jasoncameron.dev';
