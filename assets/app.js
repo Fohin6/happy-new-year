@@ -3,6 +3,121 @@
 
   const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  /* ======================= гирлянды ======================= */
+
+  const garlandSvg = document.getElementById('garland');
+
+  if (garlandSvg) {
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    const BULB_COLORS = ['#1ed760', '#f3727f', '#ffa42b', '#539df5', '#ffd166', '#fdfdfd'];
+
+    const svgEl = (name, attrs, parent) => {
+      const node = document.createElementNS(SVG_NS, name);
+      for (const key in attrs) node.setAttribute(key, attrs[key]);
+      if (parent) parent.appendChild(node);
+      return node;
+    };
+
+    let lastW = 0;
+    let lastH = 0;
+    let pending = 0;
+
+    // Пересобираем SVG под текущий размер области: число провисов зависит от ширины,
+    // а толщина провода, размер и свечение лампочек — от высоты.
+    const buildGarland = () => {
+      const rect = garlandSvg.getBoundingClientRect();
+      const w = Math.round(rect.width);
+      const h = Math.round(rect.height);
+      if (!w || !h || (w === lastW && h === lastH)) return;
+      lastW = w;
+      lastH = h;
+
+      garlandSvg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+      while (garlandSvg.firstChild) garlandSvg.removeChild(garlandSvg.firstChild);
+
+      const defs = svgEl('defs', {}, garlandSvg);
+      BULB_COLORS.forEach((color, i) => {
+        const grad = svgEl('radialGradient', { id: 'garland-glow-' + i }, defs);
+        svgEl('stop', { offset: '0%', 'stop-color': color, 'stop-opacity': '0.55' }, grad);
+        svgEl('stop', { offset: '100%', 'stop-color': color, 'stop-opacity': '0' }, grad);
+      });
+
+      const top = 2;
+      const segs = Math.min(8, Math.max(2, Math.round(w / 230)));
+      const segW = w / segs;
+      const sag = (h - top) * 0.58;
+      const bulbR = Math.max(3, Math.min(7, h * 0.068));
+      const wireW = Math.max(1.1, Math.min(2.2, h * 0.02));
+      const perSwag = Math.max(3, Math.min(6, Math.round(segW / 58)));
+
+      const wire = svgEl('g', {
+        fill: 'none',
+        stroke: 'rgba(255, 255, 255, 0.5)',
+        'stroke-width': wireW,
+        'stroke-linecap': 'round'
+      }, garlandSvg);
+      const bulbLayer = svgEl('g', {}, garlandSvg);
+
+      let idx = 0;
+      for (let s = 0; s < segs; s++) {
+        const x0 = s * segW;
+        const x1 = (s + 1) * segW;
+        const cx = (x0 + x1) / 2;
+        const cy = top + sag * 2;
+
+        svgEl('path', { d: 'M ' + x0 + ' ' + top + ' Q ' + cx + ' ' + cy + ' ' + x1 + ' ' + top }, wire);
+
+        for (let j = 0; j < perSwag; j++) {
+          const t = (j + 0.5) / perSwag;
+          const mt = 1 - t;
+          const bx = mt * mt * x0 + 2 * mt * t * cx + t * t * x1;
+          const by = mt * mt * top + 2 * mt * t * cy + t * t * top;
+          const ci = idx % BULB_COLORS.length;
+          const color = BULB_COLORS[ci];
+          const r = bulbR;
+          const cyBulb = by + r * 1.35;
+
+          const bulb = svgEl('g', {
+            class: 'bulb',
+            style: '--dur:' + (2.4 + (idx % 5) * 0.35).toFixed(2) + 's;--delay:-' + ((idx * 0.47) % 3.2).toFixed(2) + 's'
+          }, bulbLayer);
+
+          // короткий шнурок-патрон от провода к лампочке
+          svgEl('line', {
+            x1: bx, y1: by, x2: bx, y2: by + r * 0.65,
+            stroke: 'rgba(255, 255, 255, 0.5)',
+            'stroke-width': wireW * 0.9,
+            'stroke-linecap': 'round'
+          }, bulb);
+          // свечение
+          svgEl('circle', { cx: bx, cy: cyBulb, r: r * 3.1, fill: 'url(#garland-glow-' + ci + ')' }, bulb);
+          // сама лампочка
+          svgEl('circle', { cx: bx, cy: cyBulb, r: r, fill: color }, bulb);
+          // блик
+          svgEl('circle', { cx: bx - r * 0.3, cy: cyBulb - r * 0.32, r: r * 0.3, fill: '#ffffff', opacity: '0.75' }, bulb);
+
+          idx++;
+        }
+      }
+    };
+
+    const scheduleGarland = () => {
+      if (pending) return;
+      pending = requestAnimationFrame(() => {
+        pending = 0;
+        buildGarland();
+      });
+    };
+
+    buildGarland();
+    if (typeof ResizeObserver === 'function') {
+      new ResizeObserver(scheduleGarland).observe(garlandSvg);
+    } else {
+      window.addEventListener('resize', scheduleGarland);
+    }
+    window.addEventListener('orientationchange', scheduleGarland);
+  }
+
   /* ======================= снег ======================= */
 
   const snowCanvas = document.getElementById('snow');
