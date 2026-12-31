@@ -292,6 +292,31 @@
 
   let loading = false;
 
+  /* ---------- случайный ролик ---------- */
+
+  const VIDEO_SOURCES = [
+    'assets/greeting.mp4',
+    'assets/greeting-2.mp4',
+    'assets/greeting-3.mp4'
+  ];
+  let currentSource = '';
+
+  // каждый показ — случайный ролик, но не тот же самый, что был до этого
+  function pickVideoSource() {
+    const pool = VIDEO_SOURCES.filter((src) => src !== currentSource);
+    const list = pool.length ? pool : VIDEO_SOURCES;
+    return list[Math.floor(Math.random() * list.length)];
+  }
+
+  function prepareVideo(src) {
+    if (currentSource === src && video.getAttribute('src') === src) return;
+    currentSource = src;
+    video.pause();
+    while (video.firstChild) video.removeChild(video.firstChild);
+    video.setAttribute('src', src);
+    video.load();
+  }
+
   /* ---------- таймер-«крючок» ---------- */
 
   const countdownStart = Date.now();
@@ -421,11 +446,13 @@
 
   openBtn.addEventListener('click', () => {
     countOpened();
+    prepareVideo(pickVideoSource());
     showLoader();
   });
 
   replayBtn.addEventListener('click', () => {
     if (loading) return;
+    // повтор показывает тот же ролик, что только что закончился
     video.currentTime = 0;
     showLoader();
   });
