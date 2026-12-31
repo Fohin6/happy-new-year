@@ -3,13 +3,54 @@
 
   const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  /* ======================= общие помощники ======================= */
+
+  const toastEl = document.getElementById('toast');
+  const eggStatusEl = document.getElementById('eggStatus');
+  const eggStatuses = new Map();
+  let toastTimer = 0;
+
+  function showToast(text, ms) {
+    if (!toastEl) return;
+    clearTimeout(toastTimer);
+    toastEl.textContent = text;
+    toastEl.hidden = false;
+    toastTimer = setTimeout(() => { toastEl.hidden = true; }, ms || 3000);
+  }
+
+  // строки состояния в подвале: «Режим: диско-гирлянда», «Все подарки распакованы» и т. п.
+  function setEggStatus(key, text) {
+    if (text) eggStatuses.set(key, text);
+    else eggStatuses.delete(key);
+    if (!eggStatusEl) return;
+    const values = Array.from(eggStatuses.values());
+    if (!values.length) {
+      eggStatusEl.hidden = true;
+      eggStatusEl.textContent = '';
+    } else {
+      eggStatusEl.textContent = values.join(' · ');
+      eggStatusEl.hidden = false;
+    }
+  }
+
+  function storeGet(key) {
+    try { return window.localStorage.getItem(key); } catch (e) { return null; }
+  }
+
+  function storeSet(key, value) {
+    try { window.localStorage.setItem(key, value); } catch (e) { /* приватный режим */ }
+  }
+
   /* ======================= гирлянды ======================= */
 
   const garlandSvg = document.getElementById('garland');
+  let garlandGold = false;
+  let garlandApi = null;
 
   if (garlandSvg) {
     const SVG_NS = 'http://www.w3.org/2000/svg';
     const BULB_COLORS = ['#1ed760', '#f3727f', '#ffa42b', '#539df5', '#ffd166', '#fdfdfd'];
+    const GOLD_COLORS = ['#ffd166', '#ffb347', '#ffe08a', '#f6c453', '#ffcf5c'];
 
     const svgEl = (name, attrs, parent) => {
       const node = document.createElementNS(SVG_NS, name);
@@ -35,8 +76,9 @@
       garlandSvg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
       while (garlandSvg.firstChild) garlandSvg.removeChild(garlandSvg.firstChild);
 
+      const colors = garlandGold ? GOLD_COLORS : BULB_COLORS;
       const defs = svgEl('defs', {}, garlandSvg);
-      BULB_COLORS.forEach((color, i) => {
+      colors.forEach((color, i) => {
         const grad = svgEl('radialGradient', { id: 'garland-glow-' + i }, defs);
         svgEl('stop', { offset: '0%', 'stop-color': color, 'stop-opacity': '0.55' }, grad);
         svgEl('stop', { offset: '100%', 'stop-color': color, 'stop-opacity': '0' }, grad);
@@ -72,14 +114,14 @@
           const mt = 1 - t;
           const bx = mt * mt * x0 + 2 * mt * t * cx + t * t * x1;
           const by = mt * mt * top + 2 * mt * t * cy + t * t * top;
-          const ci = idx % BULB_COLORS.length;
-          const color = BULB_COLORS[ci];
+          const ci = idx % colors.length;
+          const color = colors[ci];
           const r = bulbR;
           const cyBulb = by + r * 1.35;
 
           const bulb = svgEl('g', {
             class: 'bulb',
-            style: '--dur:' + (2.4 + (idx % 5) * 0.35).toFixed(2) + 's;--delay:-' + ((idx * 0.47) % 3.2).toFixed(2) + 's'
+            style: '--i:' + idx + ';--dur:' + (2.4 + (idx % 5) * 0.35).toFixed(2) + 's;--delay:-' + ((idx * 0.47) % 3.2).toFixed(2) + 's'
           }, bulbLayer);
 
           // короткий шнурок-патрон от провода к лампочке
@@ -109,6 +151,16 @@
       });
     };
 
+    garlandApi = {
+      setGold(on) {
+        if (garlandGold === !!on) return;
+        garlandGold = !!on;
+        lastW = 0;
+        lastH = 0;
+        scheduleGarland();
+      }
+    };
+
     buildGarland();
     if (typeof ResizeObserver === 'function') {
       new ResizeObserver(scheduleGarland).observe(garlandSvg);
@@ -120,6 +172,9 @@
 
   /* ======================= снег ======================= */
 
+  let snowStorm = false;
+  let snowBoostUntil = 0;
+  let snowApi = null;
   const snowCanvas = document.getElementById('snow');
 
   if (snowCanvas && snowCanvas.getContext) {
@@ -128,8 +183,15 @@
     let sw = 0;
     let sh = 0;
 
+    const flakeCount = () => {
+      let count = Math.round(Math.min(130, Math.max(40, sw / 11)));
+      if (snowStorm) count = Math.round(count * 1.6);
+      if (performance.now() < snowBoostUntil) count = Math.round(count * 2);
+      return Math.min(320, count);
+    };
+
     const makeFlakes = () => {
-      const count = Math.round(Math.min(130, Math.max(40, sw / 11)));
+      const count = flakeCount();
       flakes = Array.from({ length: count }, () => ({
         x: Math.random() * sw,
         y: Math.random() * sh,
@@ -143,11 +205,17 @@
 
     const drawSnow = (now) => {
       sctx.clearRect(0, 0, sw, sh);
+      const boost = now < snowBoostUntil;
+      const speedMul = snowStorm ? 3.2 : (boost ? 1.25 : 1);
+      const wind = snowStorm ? 1.5 + Math.sin(now / 260) * 1.1 : 0;
       for (const f of flakes) {
         if (!reduceMotion) {
-          f.y += f.speed * (0.6 + f.r / 2);
-          f.x += f.drift + Math.sin(now / 1400 + f.phase) * 0.2;
-          if (f.y > sh + 6) { f.y = -6; f.x = Math.random() * sw; }
+          f.y += f.speed * (0.6 + f.r / 2) * speedMul;
+          f.x += f.drift + Math.sin(now / 1400 + f.phase) * 0.2 * (snowStorm ? 3 : 1) + wind;
+          if (f.y > sh + 6) {
+            f.y = -6;
+            f.x = snowStorm ? (wind >= 0 ? -6 : sw + 6) : Math.random() * sw;
+          }
           if (f.x > sw + 6) f.x = -6;
           if (f.x < -6) f.x = sw + 6;
         }
@@ -170,6 +238,25 @@
       if (reduceMotion) drawSnow(0);
     };
 
+    snowApi = {
+      setStorm(on) {
+        snowStorm = !!on;
+        makeFlakes();
+        if (reduceMotion) drawSnow(0);
+      },
+      partyBoost(ms) {
+        snowBoostUntil = performance.now() + ms;
+        makeFlakes();
+        if (reduceMotion) drawSnow(0);
+        setTimeout(() => {
+          if (performance.now() >= snowBoostUntil) {
+            makeFlakes();
+            if (reduceMotion) drawSnow(0);
+          }
+        }, ms + 60);
+      }
+    };
+
     resizeSnow();
     if (!reduceMotion) requestAnimationFrame(drawSnow);
     window.addEventListener('resize', resizeSnow);
@@ -184,14 +271,6 @@
 
   const statsEl = document.getElementById('stats');
   const stats = { visits: 0, opened: 0 };
-
-  function storeGet(key) {
-    try { return window.localStorage.getItem(key); } catch (e) { return null; }
-  }
-
-  function storeSet(key, value) {
-    try { window.localStorage.setItem(key, value); } catch (e) { /* приватный режим */ }
-  }
 
   function fetchJson(url, timeoutMs) {
     const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
@@ -276,10 +355,12 @@
   const barFill = document.getElementById('barFill');
   const percent = document.getElementById('percent');
   const caption = document.getElementById('caption');
-  const timerEl = document.getElementById('timer');
+  const badge = document.getElementById('badge');
   const timerNote = document.getElementById('timerNote');
+  let timerEl = document.getElementById('timer');
 
   const DEFAULT_CAPTION = 'Подарок уже ждёт — осталось только нажать';
+  const PLAY_CAPTION = 'С праздником! Пусть новый год будет добрым и счастливым.';
   const LOAD_TIME = 2100; // длительность «распаковки подарка», мс
   const COUNTDOWN_FROM = 5 * 60; // «подарок ждёт» 5 минут, сек
 
@@ -300,6 +381,8 @@
     'assets/greeting-3.mp4'
   ];
   let currentSource = '';
+  let replayStreak = 0; // сколько раз подряд нажали «Посмотреть ещё раз»
+  let playCaption = ''; // подпись, которая появится после загрузки
 
   // каждый показ — случайный ролик, но не тот же самый, что был до этого
   function pickVideoSource() {
@@ -317,9 +400,69 @@
     video.load();
   }
 
+  /* ---------- говорящий бюст «Некий Мистер П» ---------- */
+
+  const misters = document.getElementById('misters');
+  const bubble = document.getElementById('bubble');
+  const bubbleText = document.getElementById('bubbleText');
+  const bubbleClose = document.getElementById('bubbleClose');
+
+  const MISTER_LINES = [
+    'Я — Некий Мистер П, бронзовый свидетель эпохи. Смотрите, как бы этот год не посмотрел на вас в ответ.',
+    'Гирлянда любит аплодисменты! Пять раз по имени бренда — и она пустится в пляс.',
+    'Снежинки на экране шепчут: коснись их трижды — и поднимется вьюга.',
+    'Древний код сильнее времени: ↑ ↑ ↓ ↓ ← → ← → B A. Нет клавиатуры? Семь раз по бейджу «2027».',
+    'Три повтора подряд — и судьба переменчива, как случайный подарок.',
+    'Три подарка, три финала. Собери все — и гирлянда засияет золотом.',
+    'Конфетти после финала — не случайность. Это знак свыше. Ну, или моя работа.',
+    'В первоисточнике страницы спрятано больше, чем видит глаз. Загляни в консоль.',
+    'Я видел, как начинался 2026-й. Потом начался 2027-й. Я всё ещё здесь, на всякий случай.',
+    'Моя бронза переживёт и этот год. Чего и вам желаю — но не в бронзе, а в здравии.',
+    'Итоги года — ниже. Я бы сказал, что это летопись, но я скромен.'
+  ];
+
+  let misterLine = -1;
+  let bubbleTimer = 0;
+
+  function hideBubble() {
+    if (bubbleTimer) {
+      clearTimeout(bubbleTimer);
+      bubbleTimer = 0;
+    }
+    if (bubble) bubble.hidden = true;
+  }
+
+  function showMisterLine(side) {
+    if (!bubble || !bubbleText) return;
+    const next = misterLine < 0
+      ? Math.floor(Math.random() * MISTER_LINES.length)
+      : (misterLine + 1) % MISTER_LINES.length;
+    misterLine = next;
+    bubbleText.textContent = MISTER_LINES[next];
+    bubble.hidden = false;
+    bubble.classList.toggle('bubble-left', side !== 'right');
+    bubble.classList.toggle('bubble-right', side === 'right');
+    clearTimeout(bubbleTimer);
+    bubbleTimer = setTimeout(hideBubble, 10000);
+  }
+
+  if (misters) {
+    misters.addEventListener('click', (e) => {
+      const btn = e.target && e.target.closest ? e.target.closest('.mister') : null;
+      if (!btn) return;
+      showMisterLine(btn.getAttribute('data-side') === 'right' ? 'right' : 'left');
+    });
+  }
+
+  if (bubbleClose) bubbleClose.addEventListener('click', hideBubble);
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') hideBubble();
+  });
+
   /* ---------- таймер-«крючок» ---------- */
 
-  const countdownStart = Date.now();
+  let countdownStart = Date.now();
   let timerId = 0;
 
   function stopTimer() {
@@ -342,6 +485,19 @@
         timerNote.classList.add('is-over');
       }
     }
+  }
+
+  // сброс таймера на 05:00 (чит-код): возвращаем разметку, если время уже истекло
+  function resetCountdown() {
+    stopTimer();
+    countdownStart = Date.now();
+    if (timerNote) {
+      timerNote.classList.remove('is-over');
+      timerNote.innerHTML = 'Подарок ждёт ещё <strong id="timer">05:00</strong>';
+      timerEl = document.getElementById('timer');
+    }
+    updateTimer();
+    timerId = setInterval(updateTimer, 500);
   }
 
   if (timerEl) {
@@ -406,7 +562,8 @@
       screen.classList.add('started', 'playing');
       replay.hidden = true;
       loader.hidden = true;
-      caption.textContent = 'С праздником! Пусть новый год будет добрым и счастливым.';
+      caption.textContent = playCaption || PLAY_CAPTION;
+      playCaption = '';
       video.removeEventListener('playing', reveal);
     };
 
@@ -420,6 +577,7 @@
         loader.hidden = true;
         intro.hidden = false;
         caption.textContent = DEFAULT_CAPTION;
+        playCaption = '';
         screen.classList.remove('started', 'playing');
         document.body.classList.remove('cursor-hidden');
       });
@@ -433,6 +591,7 @@
     replay.hidden = true;
     loader.hidden = false;
     screen.classList.remove('replay');
+    stopConfetti(true);
 
     runFakeLoading(() => {
       // на телефонах разворачиваем экран на весь экран
@@ -444,16 +603,342 @@
     });
   }
 
+  /* ---------- конфетти и «Ура!» после финала ---------- */
+
+  const confettiCanvas = document.getElementById('confetti');
+  const cheerEl = document.getElementById('cheer');
+  const CONFETTI_COLORS = ['#1ed760', '#f3727f', '#ffa42b', '#539df5', '#ffd166', '#ffffff'];
+  const CHEER_TIME = 1900;
+
+  let confettiCtx = null;
+  let confettiW = 0;
+  let confettiH = 0;
+  let confettiPieces = [];
+  let confettiRaf = 0;
+  let cheerTimer = 0;
+
+  function hideCheer() {
+    if (cheerTimer) {
+      clearTimeout(cheerTimer);
+      cheerTimer = 0;
+    }
+    if (cheerEl) cheerEl.classList.remove('show');
+  }
+
+  function showCheer() {
+    if (!cheerEl) return;
+    clearTimeout(cheerTimer);
+    cheerEl.classList.remove('show');
+    void cheerEl.offsetWidth;
+    cheerEl.classList.add('show');
+    cheerTimer = setTimeout(() => {
+      cheerEl.classList.remove('show');
+      cheerTimer = 0;
+    }, CHEER_TIME);
+  }
+
+  function stopConfetti(clearCheer) {
+    if (confettiRaf) {
+      cancelAnimationFrame(confettiRaf);
+      confettiRaf = 0;
+    }
+    confettiPieces = [];
+    if (confettiCtx) confettiCtx.clearRect(0, 0, confettiW, confettiH);
+    if (clearCheer) hideCheer();
+  }
+
+  function launchConfetti() {
+    if (!confettiCanvas || !confettiCanvas.getContext || reduceMotion) return;
+    stopConfetti(false);
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    confettiW = screen.clientWidth;
+    confettiH = screen.clientHeight;
+    if (!confettiW || !confettiH) return;
+
+    confettiCanvas.width = Math.round(confettiW * dpr);
+    confettiCanvas.height = Math.round(confettiH * dpr);
+    confettiCtx = confettiCanvas.getContext('2d');
+    confettiCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const count = confettiW < 500 ? 110 : 170;
+    confettiPieces = Array.from({ length: count }, (_, i) => {
+      const fromLeft = i % 2 === 0;
+      return {
+        x: fromLeft
+          ? confettiW * (0.03 + Math.random() * 0.08)
+          : confettiW * (0.89 + Math.random() * 0.08),
+        y: confettiH * (0.82 + Math.random() * 0.12),
+        vx: (fromLeft ? 1 : -1) * (0.34 + Math.random() * 0.52) * confettiW,
+        vy: -(0.85 + Math.random() * 0.95) * confettiH,
+        w: 5 + Math.random() * 6,
+        h: 3 + Math.random() * 4.5,
+        color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 12,
+        tilt: Math.random() * Math.PI * 2,
+        vtilt: 5 + Math.random() * 8
+      };
+    });
+
+    const start = performance.now();
+    let last = start;
+    const gravity = confettiH * 1.55;
+
+    const tick = (now) => {
+      const dt = Math.min(0.045, Math.max(0.001, (now - last) / 1000));
+      last = now;
+      const age = now - start;
+      confettiCtx.clearRect(0, 0, confettiW, confettiH);
+
+      let alive = 0;
+      for (const p of confettiPieces) {
+        p.vx *= Math.pow(0.62, dt);
+        p.vy += gravity * dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.rot += p.vrot * dt;
+        p.tilt += p.vtilt * dt;
+
+        if (p.y < confettiH + 24 && p.x > -30 && p.x < confettiW + 30) alive++;
+
+        const alpha = age > 2700 ? Math.max(0, 1 - (age - 2700) / 500) : 1;
+        if (alpha <= 0) continue;
+
+        confettiCtx.save();
+        confettiCtx.globalAlpha = alpha;
+        confettiCtx.translate(p.x, p.y);
+        confettiCtx.rotate(p.rot);
+        confettiCtx.scale(1, Math.max(0.22, Math.abs(Math.cos(p.tilt))));
+        confettiCtx.fillStyle = p.color;
+        confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        confettiCtx.restore();
+      }
+
+      if (age < 3200 && alive > 0) {
+        confettiRaf = requestAnimationFrame(tick);
+      } else {
+        confettiRaf = 0;
+        confettiCtx.clearRect(0, 0, confettiW, confettiH);
+      }
+    };
+
+    confettiRaf = requestAnimationFrame(tick);
+  }
+
+  window.addEventListener('resize', () => {
+    if (confettiRaf) stopConfetti(false);
+  });
+
+  /* ======================= пасхалки ======================= */
+
+  const brand = document.querySelector('.brand');
+  const flakeEls = Array.from(document.querySelectorAll('.flake'));
+
+  let partyActive = false;
+  let stormActive = false;
+  let logoClicks = 0;
+  let logoTimer = 0;
+  let flakeClicks = 0;
+  let flakeTimer = 0;
+  let badgeClicks = 0;
+  let badgeTimer = 0;
+
+  /* ---------- 5 кликов по логотипу: диско-гирлянда ---------- */
+
+  function toggleParty() {
+    partyActive = !partyActive;
+    document.body.classList.toggle('party', partyActive);
+    if (partyActive) {
+      setEggStatus('party', 'Режим: диско-гирлянда');
+      if (snowApi) snowApi.partyBoost(10000);
+      showToast('Диско-гирлянда включена', 2600);
+    } else {
+      setEggStatus('party', '');
+      showToast('Диско-гирлянда выключена', 2200);
+    }
+  }
+
+  if (brand) {
+    brand.addEventListener('click', (e) => {
+      e.preventDefault();
+      logoClicks += 1;
+      clearTimeout(logoTimer);
+      logoTimer = setTimeout(() => { logoClicks = 0; }, 2600);
+      if (logoClicks >= 5) {
+        logoClicks = 0;
+        clearTimeout(logoTimer);
+        toggleParty();
+      }
+    });
+  }
+
+  /* ---------- 3 клика по снежинкам: снежная буря ---------- */
+
+  function setSnowstorm(on) {
+    stormActive = !!on;
+    document.body.classList.toggle('snowstorm', stormActive);
+    if (snowApi) snowApi.setStorm(stormActive);
+    if (stormActive) {
+      setEggStatus('storm', 'Режим: снежная буря');
+      showToast('Снежная буря!', 2400);
+    } else {
+      setEggStatus('storm', '');
+      showToast('Вьюга утихла', 2000);
+    }
+  }
+
+  flakeEls.forEach((flake) => {
+    flake.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (stormActive) {
+        flakeClicks = 0;
+        clearTimeout(flakeTimer);
+        setSnowstorm(false);
+        return;
+      }
+      flakeClicks += 1;
+      clearTimeout(flakeTimer);
+      flakeTimer = setTimeout(() => { flakeClicks = 0; }, 3000);
+      if (flakeClicks >= 3) {
+        flakeClicks = 0;
+        clearTimeout(flakeTimer);
+        setSnowstorm(true);
+      }
+    });
+  });
+
+  /* ---------- Konami-код или 7 кликов по бейджу: режим Деда Мороза ---------- */
+
+  function activateKonami() {
+    document.body.classList.add('santa');
+    setEggStatus('santa', 'Режим Деда Мороза');
+    resetCountdown();
+    showToast('Чит-код активирован: режим Деда Мороза', 3800);
+    if (window.console && console.log) {
+      try {
+        console.log('%cЧит-код активирован', 'color:#1ed760;font-weight:700');
+      } catch (e) { /* консоль недоступна */ }
+    }
+  }
+
+  const KONAMI = [
+    'ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown',
+    'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight',
+    'KeyB', 'KeyA'
+  ];
+  let konamiPos = 0;
+
+  document.addEventListener('keydown', (e) => {
+    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    const target = e.target;
+    const tag = target && target.tagName ? target.tagName.toLowerCase() : '';
+    if (tag === 'input' || tag === 'textarea' || (target && target.isContentEditable)) return;
+
+    // code не зависит от раскладки: B и A сработают и на русской клавиатуре
+    const key = e.code || e.key;
+    if (key === KONAMI[konamiPos]) {
+      konamiPos += 1;
+      if (konamiPos === KONAMI.length) {
+        konamiPos = 0;
+        activateKonami();
+      }
+    } else {
+      konamiPos = key === KONAMI[0] ? 1 : 0;
+    }
+  });
+
+  if (badge) {
+    badge.addEventListener('click', () => {
+      badgeClicks += 1;
+      clearTimeout(badgeTimer);
+      badgeTimer = setTimeout(() => { badgeClicks = 0; }, 2600);
+      if (badgeClicks >= 7) {
+        badgeClicks = 0;
+        clearTimeout(badgeTimer);
+        activateKonami();
+      }
+    });
+  }
+
+  /* ---------- коллекционер: все три финала до конца ---------- */
+
+  const WATCHED_KEY = 'hny_watched_v1';
+  const watched = new Set();
+  let collectorDone = false;
+
+  function loadWatched() {
+    watched.clear();
+    try {
+      const raw = storeGet(WATCHED_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      if (Array.isArray(parsed)) {
+        for (const src of parsed) {
+          if (typeof src === 'string' && VIDEO_SOURCES.indexOf(src) !== -1) watched.add(src);
+        }
+      }
+    } catch (e) { /* повреждённые данные — начинаем коллекцию заново */ }
+  }
+
+  function enableCollector(announce) {
+    collectorDone = true;
+    document.body.classList.add('collector');
+    if (garlandApi) garlandApi.setGold(true);
+    setEggStatus('collector', 'Все подарки распакованы');
+    if (announce) showToast('Все подарки распакованы — гирлянда стала золотой', 4200);
+  }
+
+  function markWatched(src) {
+    if (!src || VIDEO_SOURCES.indexOf(src) === -1) return watched.size;
+    if (!watched.has(src)) {
+      watched.add(src);
+      storeSet(WATCHED_KEY, JSON.stringify(Array.from(watched)));
+      if (watched.size >= VIDEO_SOURCES.length && !collectorDone) enableCollector(true);
+    }
+    return watched.size;
+  }
+
+  function printConsoleHints() {
+    if (!window.console || !console.log) return;
+    try {
+      console.log('%cНЕКИЙ МИСТЕР П', 'background:#1ed760;color:#000;font-weight:700;padding:4px 10px;border-radius:9999px;letter-spacing:1.4px;font-size:12px');
+      console.log('%cТайные знания для любопытных:\n• 5 кликов по логотипу «Тайный Санта» — диско-гирлянда\n• 3 клика по снежинкам на экране — снежная буря\n• 7 кликов по бейджу «2027» или ↑↑↓↓←→←→BA — режим Деда Мороза\n• 3 повтора подряд — сюрприз внутри сюрприза\n• 3 разных финала — золотая гирлянда\n• Конфетти после финала — не случайность', 'color:#b3b3b3;font-size:12px;line-height:1.6');
+    } catch (e) { /* консоль недоступна */ }
+  }
+
+  function initEggs() {
+    loadWatched();
+    if (watched.size >= VIDEO_SOURCES.length) {
+      enableCollector(false);
+    }
+    printConsoleHints();
+  }
+
+  /* ---------- обработчики подарка ---------- */
+
   openBtn.addEventListener('click', () => {
     countOpened();
+    replayStreak = 0;
+    playCaption = '';
     prepareVideo(pickVideoSource());
     showLoader();
   });
 
   replayBtn.addEventListener('click', () => {
     if (loading) return;
-    // повтор показывает тот же ролик, что только что закончился
-    video.currentTime = 0;
+    replayStreak += 1;
+
+    if (replayStreak >= 3) {
+      // третий повтор подряд — вместо повтора другой случайный подарок
+      replayStreak = 0;
+      playCaption = 'Сюрприз внутри сюрприза! С праздником!';
+      showToast('Сюрприз внутри сюрприза', 3200);
+      prepareVideo(pickVideoSource());
+    } else {
+      // повтор показывает тот же ролик, что только что закончился
+      playCaption = '';
+      video.currentTime = 0;
+    }
     showLoader();
   });
 
@@ -463,7 +948,16 @@
     loader.hidden = true;
     intro.hidden = true;
     replay.hidden = false;
-    caption.textContent = 'Хотите посмотреть ещё раз?';
+
+    const count = markWatched(currentSource);
+    if (count >= VIDEO_SOURCES.length) {
+      caption.textContent = 'Все подарки распакованы! Хотите посмотреть ещё раз?';
+    } else {
+      caption.textContent = 'Распаковано ' + count + ' из ' + VIDEO_SOURCES.length + ' · Хотите посмотреть ещё раз?';
+    }
+
+    showCheer();
+    launchConfetti();
   });
 
   // нативных контролов у видео нет: клик по кадру ставит на паузу / продолжает
@@ -475,6 +969,8 @@
       video.pause();
     }
   });
+
+  initEggs();
 
   /* ======================= попытка закрыть вкладку ======================= */
 

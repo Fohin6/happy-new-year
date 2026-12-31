@@ -14,6 +14,7 @@
   --font: "SpotifyMixUI", "CircularSp-Cyrl", "Helvetica Neue", Helvetica, Arial, "Segoe UI", Roboto, sans-serif;
   --shadow-heavy: 0 8px 24px rgba(0, 0, 0, 0.5);
   --shadow-medium: 0 8px 8px rgba(0, 0, 0, 0.3);
+  --mister-w: clamp(108px, 11.5vw, 166px);
 }
 
 * { box-sizing: border-box; }
@@ -93,6 +94,21 @@ body {
   50%      { opacity: 1; }
 }
 
+/* пасхалки: «диско-гирлянда» и «режим Деда Мороза» гоняют волну по лампочкам */
+body.party .garland .bulb,
+body.santa .garland .bulb {
+  animation: partyWave 1.15s linear infinite;
+  animation-delay: calc(var(--i, 0) * -0.09s);
+}
+
+@keyframes partyWave {
+  0%, 100% { opacity: 0.32; }
+  18%      { opacity: 1; }
+  36%      { opacity: 0.55; }
+  54%      { opacity: 1; }
+  72%      { opacity: 0.45; }
+}
+
 /* ---------- верхняя панель ---------- */
 
 .topbar {
@@ -112,10 +128,15 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  color: var(--text);
-  text-decoration: none;
-  border-radius: 9999px;
   padding: 2px;
+  border: 0;
+  border-radius: 9999px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .brand-logo {
@@ -176,10 +197,12 @@ body {
   position: relative;
   z-index: 2;
   flex: 1;
+  width: 100%;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 8px 24px 24px;
+  gap: 18px;
+  padding: 8px 24px 28px;
 }
 
 .card {
@@ -276,6 +299,49 @@ body {
   -webkit-backdrop-filter: blur(12px);
 }
 
+/* конфетти и «Ура!» после финала — внутри экрана, чтобы работать и в полноэкранном режиме */
+.confetti {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.cheer {
+  position: absolute;
+  top: 13%;
+  left: 50%;
+  z-index: 5;
+  margin: 0;
+  padding: 0;
+  font-size: clamp(28px, 6.4vw, 52px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #ffffff;
+  white-space: nowrap;
+  text-shadow: 0 4px 0 rgba(0, 0, 0, 0.35), 0 0 28px rgba(30, 215, 96, 0.6);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.cheer.show {
+  animation: cheerPop 1.9s ease both;
+}
+
+@keyframes cheerPop {
+  0%   { opacity: 0; transform: translate(-50%, 16px) scale(0.7) rotate(-3deg); }
+  16%  { opacity: 1; transform: translate(-50%, 0) scale(1.1) rotate(2deg); }
+  30%  { transform: translate(-50%, 0) scale(1) rotate(0deg); }
+  78%  { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -10px) scale(1.03); }
+}
+
 /* ахроматичный декор внутри экрана */
 
 .poster {
@@ -312,10 +378,18 @@ body {
 
 .flake {
   position: absolute;
+  aspect-ratio: 1;
+  height: auto;
   color: #ffffff;
   opacity: 0.09;
   animation: float 9s ease-in-out infinite alternate;
+  pointer-events: auto;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
 }
+
+.flake:hover { opacity: 0.2; }
 
 .flake-1 { width: 26%; right: 5%; top: 12%; transform: rotate(12deg); }
 .flake-2 { width: 18%; left: 5%; bottom: 7%; opacity: 0.07; animation-delay: -3s; transform: rotate(-14deg); }
@@ -324,6 +398,26 @@ body {
 @keyframes float {
   from { translate: 0 0; }
   to   { translate: 0 -8px; }
+}
+
+/* пасхалка «снежная буря»: снежинки на экране кружатся хороводом */
+body.snowstorm .flake {
+  opacity: 0.22;
+  animation: blizzard 2.6s linear infinite;
+}
+
+body.snowstorm .flake-2 {
+  animation: blizzard 3.1s linear infinite reverse;
+}
+
+body.snowstorm .flake-3 {
+  animation: blizzard 2.1s linear infinite;
+}
+
+@keyframes blizzard {
+  0%   { transform: rotate(0deg) scale(1); }
+  50%  { transform: rotate(180deg) scale(1.22); }
+  100% { transform: rotate(360deg) scale(1); }
 }
 
 /* стартовый экран с «крючком» */
@@ -597,12 +691,33 @@ body {
 .badge {
   flex: none;
   padding: 4px 8px;
+  border: 0;
   border-radius: 2px;
   background: var(--surface-2);
   color: var(--muted);
+  font: inherit;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 1.2px;
+  line-height: 1.4;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.badge:hover {
+  background: var(--surface-3);
+  color: var(--text);
+}
+
+.badge:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+
+body.collector .badge {
+  background: rgba(255, 209, 102, 0.14);
+  color: #ffd166;
 }
 
 /* ---------- подвал ---------- */
@@ -627,12 +742,441 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.egg-status {
+  display: table;
+  margin: 8px auto 0;
+  padding: 5px 12px;
+  border-radius: 9999px;
+  border: 1px solid rgba(30, 215, 96, 0.32);
+  background: rgba(30, 215, 96, 0.1);
+  color: var(--green);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+}
+
+body.collector .egg-status {
+  border-color: rgba(255, 209, 102, 0.36);
+}
+
+/* ---------- итоги 2026 года ---------- */
+
+.results-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 1.4px;
+  text-align: center;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.results-link span { color: var(--green); }
+.results-link:hover { background: var(--surface-3); transform: translateY(1px); }
+.results-link:focus-visible { outline: 2px solid #ffffff; outline-offset: 3px; }
+
+.results {
+  padding: 30px 28px 24px;
+  scroll-margin-top: calc(var(--garland-h) + 14px);
+}
+
+.results-head {
+  margin-bottom: 26px;
+  text-align: center;
+}
+
+.results-head h2 {
+  margin: 0 0 10px;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.results-block + .results-block {
+  margin-top: 28px;
+  padding-top: 26px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.results-subhead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.results-subhead h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.1px;
+  color: var(--text);
+}
+
+.count-pill {
+  padding: 3px 9px;
+  border-radius: 9999px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 1.1px;
+}
+
+.meme-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.meme-card {
+  padding: 14px 14px 13px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  background: var(--surface-2);
+  transition: background-color 0.16s ease, transform 0.16s ease;
+}
+
+.meme-card:hover {
+  background: var(--surface-3);
+  transform: translateY(-2px);
+}
+
+.meme-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.meme-emoji {
+  font-size: 22px;
+  line-height: 1;
+}
+
+.meme-rank {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 1.3px;
+  font-variant-numeric: tabular-nums;
+}
+
+.meme-card h4 {
+  margin: 0 0 6px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.28;
+  color: var(--text);
+}
+
+.meme-card p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.46;
+  color: var(--muted);
+}
+
+.event-group + .event-group { margin-top: 20px; }
+
+.event-cat {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.event-cat span { font-size: 14px; letter-spacing: 0; }
+
+.event-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.event-card {
+  padding: 11px 13px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  background: var(--surface-2);
+}
+
+.event-date {
+  display: inline-block;
+  margin-bottom: 5px;
+  padding: 2px 7px;
+  border-radius: 2px;
+  background: rgba(30, 215, 96, 0.12);
+  color: var(--green);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.event-card p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.46;
+  color: var(--muted);
+}
+
+.results-source {
+  margin: 22px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--muted);
+  opacity: 0.8;
+}
+
+/* ---------- говорящий бюст «Некий Мистер П» ---------- */
+
+.misters {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.mister {
+  position: fixed;
+  bottom: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: var(--mister-w);
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.2s ease;
+}
+
+.mister-left { left: 8px; }
+.mister-right { right: 8px; }
+
+.mister img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.55));
+  transition: filter 0.2s ease, transform 0.2s ease;
+  user-select: none;
+}
+
+.mister-right img { transform: scaleX(-1); }
+
+.mister:hover img,
+.mister:focus-visible img {
+  filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.65)) drop-shadow(0 0 14px rgba(255, 209, 102, 0.3));
+  transform: translateY(-4px) rotate(-1.5deg);
+}
+
+.mister-right:hover img,
+.mister-right:focus-visible img {
+  transform: translateY(-4px) rotate(1.5deg) scaleX(-1);
+}
+
+.mister:active img { transform: translateY(-1px) scale(0.97); }
+.mister-right:active img { transform: translateY(-1px) scaleX(-1) scale(0.97); }
+
+.mister:focus-visible { outline: none; }
+
+.mister:focus-visible .mister-plaque {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.mister-plaque {
+  display: inline-block;
+  max-width: 100%;
+  padding: 2px 7px;
+  border-radius: 2px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(18, 18, 18, 0.86);
+  color: var(--text);
+  font-size: 8.5px;
+  font-weight: 700;
+  line-height: 1.45;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+.bubble {
+  position: fixed;
+  bottom: 84px;
+  z-index: 10;
+  width: min(320px, calc(100vw - 380px));
+  min-width: 220px;
+  padding: 14px 32px 12px 15px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--surface-3);
+  color: var(--text);
+  box-shadow: var(--shadow-heavy);
+  animation: bubbleIn 0.22s ease both;
+}
+
+.bubble-left { left: calc(var(--mister-w) + 26px); }
+.bubble-right { right: calc(var(--mister-w) + 26px); }
+
+@keyframes bubbleIn {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.bubble-text {
+  margin: 0 0 8px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.bubble-sign {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.bubble-close {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bubble-close:hover { background: rgba(255, 255, 255, 0.18); }
+.bubble-close:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 12;
+  width: max-content;
+  max-width: min(360px, calc(100vw - 400px));
+  padding: 10px 18px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--surface-3);
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 1.2px;
+  text-align: center;
+  text-transform: uppercase;
+  box-shadow: var(--shadow-heavy);
+  pointer-events: none;
+  transform: translateX(-50%);
+  animation: toastIn 0.22s ease both;
+}
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translate(-50%, 8px); }
+  to   { opacity: 1; transform: translate(-50%, 0); }
+}
+
 /* ---------- адаптивность ---------- */
 
+@media (max-width: 1080px) and (min-width: 769px) {
+  :root { --mister-w: 92px; }
+  .mister-plaque {
+    padding: 2px 5px;
+    font-size: 7.5px;
+    letter-spacing: 0.6px;
+  }
+}
+
 @media (max-width: 768px) {
+  :root { --mister-w: clamp(70px, 18vw, 86px); }
   .topbar { padding: 2px 16px 6px; }
-  .page { padding: 6px 16px 20px; }
+  .page { padding: 6px 16px 20px; gap: 14px; }
   .card { padding: 24px 20px 16px; }
+  .card.results { padding: 24px 20px 20px; }
+  .meme-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .foot { padding-bottom: 132px; }
+  .mister {
+    bottom: 6px;
+    gap: 3px;
+  }
+  .mister-left { left: 4px; }
+  .mister-right { right: 4px; }
+  .mister-plaque {
+    padding: 2px 4px;
+    font-size: 6.5px;
+    letter-spacing: 0.3px;
+  }
+  .bubble,
+  .bubble-left,
+  .bubble-right {
+    left: 10px;
+    right: 10px;
+    bottom: clamp(110px, 22vw, 140px);
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    padding: 12px 32px 11px 13px;
+  }
+  .toast {
+    bottom: 12px;
+    max-width: calc(100vw - 172px);
+    padding: 8px 12px;
+    border-radius: 14px;
+    font-size: 10px;
+    letter-spacing: 0.9px;
+  }
 }
 
 @media (max-width: 576px) {
@@ -664,7 +1208,16 @@ body {
   .meta { padding: 12px 4px 2px; gap: 10px; }
   .caption { font-size: 12px; }
   .badge { font-size: 10.5px; padding: 4px 7px; letter-spacing: 1px; }
-  .foot { padding: 2px 16px 16px; font-size: 11.5px; }
+  .foot { padding: 2px 16px 108px; font-size: 11.5px; }
+  .results-link { width: 100%; justify-content: center; padding: 9px 14px; font-size: 10px; letter-spacing: 1.1px; }
+  .card.results { padding: 22px 14px 18px; }
+  .results-head { margin-bottom: 20px; }
+  .results-head h2 { font-size: 22px; }
+  .results-block + .results-block { margin-top: 22px; padding-top: 20px; }
+  .meme-grid { grid-template-columns: 1fr; }
+  .event-grid { grid-template-columns: 1fr; }
+  .event-group + .event-group { margin-top: 18px; }
+  .egg-status { font-size: 9px; letter-spacing: 1px; }
 }
 
 /* невысокие экраны (ноутбуки, альбомная ориентация телефона) */
@@ -693,8 +1246,19 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .status i, .hook i, .cta::after, .cta-icon, .spinner, .intro-note.is-over, .flake, .bulb {
-    animation: none;
+  .status i, .hook i, .cta::after, .cta-icon, .spinner, .intro-note.is-over,
+  .flake, .garland .bulb, body.snowstorm .flake, body.party .garland .bulb,
+  body.santa .garland .bulb, .cheer.show, .toast, .bubble {
+    animation: none !important;
   }
-  .overlay, .screen video, .cta, .replay-btn { transition: none; }
+  .cheer.show { opacity: 1; }
+  .overlay, .screen video, .cta, .replay-btn, .mister, .mister img,
+  .meme-card, .results-link, .badge, .flake {
+    transition: none;
+  }
+  .mister:hover img, .mister:focus-visible img { transform: none; }
+  .mister-right img,
+  .mister-right:hover img,
+  .mister-right:focus-visible img,
+  .mister-right:active img { transform: scaleX(-1); }
 }

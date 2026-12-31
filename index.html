@@ -9,11 +9,13 @@
   <meta name="description" content="Новогоднее поздравление с сюрпризом.">
   <title>С Новым годом!</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%231ed760'/%3E%3Cpath d='M25 19l22 13-22 13z' fill='%23000'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="assets/style.css?v=4">
+  <link rel="stylesheet" href="assets/style.css?v=5">
 </head>
 <body>
   <canvas id="snow" aria-hidden="true"></canvas>
   <svg id="garland" class="garland" aria-hidden="true" focusable="false"></svg>
+
+  <!-- Некий Мистер П шепчет: имя бренда — пять раз, снежинки — трижды, бейдж — семь раз, древний код — ↑↑↓↓←→←→BA. Остальное — в консоли. -->
 
   <!-- декоративные символы -->
   <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
@@ -35,12 +37,12 @@
   </svg>
 
   <header class="topbar">
-    <a class="brand" href="./" aria-label="Тайный Санта — на главную">
+    <button class="brand" type="button" aria-label="Тайный Санта">
       <span class="brand-logo" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="15" height="15"><path d="M8 5.2v13.6L19 12z" fill="currentColor"/></svg>
       </span>
       <span class="brand-name">Тайный Санта</span>
-    </a>
+    </button>
     <span class="status"><i aria-hidden="true"></i>Онлайн</span>
   </header>
 
@@ -93,20 +95,288 @@
             <p>Посмотреть ещё раз</p>
           </div>
         </div>
+
+        <canvas class="confetti" id="confetti" aria-hidden="true"></canvas>
+        <div class="cheer" id="cheer" aria-hidden="true">Ура!</div>
       </div>
 
       <div class="meta">
         <p class="caption" id="caption">Подарок уже ждёт — осталось только нажать</p>
-        <span class="badge" aria-label="2027 год">2027</span>
+        <button class="badge" id="badge" type="button" aria-label="2027 год">2027</button>
       </div>
+    </section>
+
+    <a class="results-link" href="#results">Итоги 2026 года: мемы и главное <span aria-hidden="true">↓</span></a>
+
+    <section class="card results" id="results" aria-labelledby="resultsTitle">
+      <header class="results-head">
+        <p class="eyebrow">Итоги года</p>
+        <h2 id="resultsTitle">2026: что это было</h2>
+        <p class="lead">Мемы, спорт, космос, культура и главные события — коротко и без лишнего пафоса.</p>
+      </header>
+
+      <div class="results-block">
+        <div class="results-subhead">
+          <h3>Мемы года</h3>
+          <span class="count-pill">15</span>
+        </div>
+        <div class="meme-grid">
+          <article class="meme-card">
+            <div class="meme-top"><span class="meme-emoji" aria-hidden="true">🎙️</span><span class="meme-rank">01</span></div>
+            <h4>Данил Колбасенко</h4>
+            <p>Мальчик, который на стриме Кирилла Костюкевича просто прокричал своё имя — и стал голосом недопонимания между поколениями.</p>
+          </article>
+          <article class="meme-card">
+            <div class="meme-top"><span class="meme-emoji" aria-hidden="true">📱</span><span class="meme-rank">02</span></div>
+            <h4>«Возьми телефон, детка»</h4>
+            <p>Строчка из трека Toxis Nobody и домашний танец, который в феврале подхватил весь Рунет — вместе с нейросетями.</p>
+          </article>
+          <article class="meme-card">
+            <div class="meme-top"><span class="meme-emoji" aria-hidden="true">🐒</span><span class="meme-rank">03</span></div>
+            <h4>Панч</h4>
+            <p>Макака из зоопарка Итикавы с плюшевым орангутаном: за малыша переживал весь мир, а потом его наконец приняли в стаю.</p>
+          </article>
+          <article class="meme-card">
+            <div class="meme-top"><span class="meme-emoji" aria-hidden="true">🐈</span><span class="meme-rank">04</span></div>
+            <h4>«Муся, это ты?»</h4>
+            <p>Фраза из ролика про потерянную кошку, которая весной превратилась в универсальную подпись — от кошки до тигра.</p>
+          </article>
+          <article class="meme-card">
+            <div class="meme-top"><span class="meme-emoji" aria-hidden="true">🐶</span><span class="meme-rank">05</span></div>
+            <h4>Собака-серфер Пиббл</h4>
+            <p>ИИ-щенок французского бульдога, который серфит под Milky и напоминает: радоваться мелочам можно даже в хаосе.</p>
+          </article>
+          <article class="meme-card">
+            <div class="meme-top"><span class="meme-emoji" aria-hidden="true">🦁</span><span class="meme-rank">06</span></div>
+            <h4>Черемша</h4>
+            <p>Абсурдный ИИ-гибрид льва и зайца, который «жил в каждой советской квартире» — по версии постироничных псевдохроник.</p>
+          </article>
+          <article class="meme-card">
+            <div class="meme-top"><span class="meme-emoji" aria-hidden="true">🍓</span><span class="meme-rank">07</span></div>
+            <h4>ИИ-фрукты</h4>
+            <p>Клубника, Банан и Яблоко женятся, разводятся и строят карьеру в бесконечном ИИ-сериале, пародирующем реалити-шоу.</p>
+          </article>
+          <article class="meme-card">
+            <div class="meme-top"><span class="meme-emoji" aria-hidden="true">🤖</span><span class="meme-rank">08</span></div>
+            <h4>Пухососы</h4>
+            <p>Синие роботы, которые якобы собирают тополиный пух на московских улицах. Никто не проверял — зато появились пивовозы и борщевикососы.</p>
+          </article>
+          <article class="meme-card">
+            <div class="meme-top"><span class="meme-emoji" aria-hidden="true">6️⃣</span><span class="meme-rank">09</span></div>
+            <h4>«6-7» (сикс-севен)</h4>
+            <p>Фраза из песни Skrilla Doot Doot, которая ничего не значит. Именно поэтому её выкрикивает всё альфа-поколение.</p>
+          </article>
+          <article class="meme-card">
+            <div class="meme-top"><span class="meme-emoji" aria-hidden="true">⚽</span><span class="meme-rank">10</span></div>
+            <h4>Эрлинг Холанд</h4>
+            <p>Норвежский форвард и песня «Haaland, Haaland» на мотив Moskau — главный герой мемов ЧМ-2026.</p>
+          </article>
+          <article class="meme-card">
+            <div class="meme-top"><span class="meme-emoji" aria-hidden="true">👑</span><span class="meme-rank">11</span></div>
+            <h4>Мбаппе — диктатор</h4>
+            <p>Килиан Мбаппе в образе «диктатора» и обидчивое «Мобут» из самолёта сборной Франции — главный футбольный мем мундиаля.</p>
+          </article>
+          <article class="meme-card">
+            <div class="meme-top"><span class="meme-emoji" aria-hidden="true">🪞</span><span class="meme-rank">12</span></div>
+            <h4>Зазеркалье</h4>
+            <p>Ретро-3D-вселенная про Акакия Куролесова и Сатору Арепыча: собственный лор, странная мимика и жуткий закадровый голос.</p>
+          </article>
+          <article class="meme-card">
+            <div class="meme-top"><span class="meme-emoji" aria-hidden="true">💪</span><span class="meme-rank">13</span></div>
+            <h4>«Я тебя могну»</h4>
+            <p>Фраза из лексикона to mog и танец под трек «ЦУ Е ФА», который в конце лета повторяли все — от школьников до звёзд.</p>
+          </article>
+          <article class="meme-card">
+            <div class="meme-top"><span class="meme-emoji" aria-hidden="true">🛁</span><span class="meme-rank">14</span></div>
+            <h4>«Вот такая фигня, собачка»</h4>
+            <p>Тигр в ванне и пёс рядом — идеальная иллюстрация к любой нелепой, неловкой или безысходной ситуации.</p>
+          </article>
+          <article class="meme-card">
+            <div class="meme-top"><span class="meme-emoji" aria-hidden="true">👵</span><span class="meme-rank">15</span></div>
+            <h4>Игорь Синяк</h4>
+            <p>Блогер, чей ИИ-портрет в пилотке разыгрывал бабушек и дедушек по всей стране. Теперь он — «общероссийская бабушка».</p>
+          </article>
+        </div>
+      </div>
+
+      <div class="results-block">
+        <div class="results-subhead">
+          <h3>Главные события</h3>
+          <span class="count-pill">28</span>
+        </div>
+
+        <div class="event-group">
+          <h4 class="event-cat"><span aria-hidden="true">🌍</span> Мир и политика</h4>
+          <div class="event-grid">
+            <article class="event-card">
+              <span class="event-date">1 января</span>
+              <p>Болгария перешла на евро и стала 21-м членом еврозоны.</p>
+            </article>
+            <article class="event-card">
+              <span class="event-date">3 января</span>
+              <p>В ходе американской военной операции в Венесуэле задержан президент Николас Мадуро; обязанности главы государства взяла Дельси Родригес.</p>
+            </article>
+            <article class="event-card">
+              <span class="event-date">28 февраля</span>
+              <p>США и Израиль нанесли удары по Ирану — началась война в Иране и кризис в Ормузском проливе. В апреле было заключено перемирие, но 8 июля бои возобновились.</p>
+            </article>
+            <article class="event-card">
+              <span class="event-date">12 апреля</span>
+              <p>На парламентских выборах в Венгрии оппозиционная «Тиса» победила «Фидес» Виктора Орбана, прервав 16-летнее правление коалиции.</p>
+            </article>
+            <article class="event-card">
+              <span class="event-date">22 июня — 20 июля</span>
+              <p>В Великобритании сменился премьер-министр: Кир Стармер объявил об уходе, новым главой правительства стал Энди Бёрнем.</p>
+            </article>
+            <article class="event-card">
+              <span class="event-date">28 августа</span>
+              <p>На 90-м году жизни умер король Норвегии Харальд V; новым монархом стал его сын Хокон VIII.</p>
+            </article>
+            <article class="event-card">
+              <span class="event-date">18–20 сентября</span>
+              <p>В России прошли выборы в Государственную думу IX созыва, а также единый день голосования.</p>
+            </article>
+            <article class="event-card">
+              <span class="event-date">27 сентября</span>
+              <p>Президент Сербии Александр Вучич на фоне массовых протестов объявил об отставке; исполняющей обязанности главы государства стала Ана Брнабич.</p>
+            </article>
+            <article class="event-card">
+              <span class="event-date">3 ноября</span>
+              <p>В США прошли выборы в Сенат и Палату представителей.</p>
+            </article>
+            <article class="event-card">
+              <span class="event-date">19 ноября</span>
+              <p>В Шэньчжэне прошла первая в истории трёхсторонняя встреча лидеров России, США и Китая.</p>
+            </article>
+            <article class="event-card">
+              <span class="event-date">14–15 декабря</span>
+              <p>При посредничестве США согласован режим прекращения огня между Россией и Украиной на рождественские и новогодние праздники; начался самый масштабный с начала войны обмен пленными.</p>
+            </article>
+          </div>
+        </div>
+
+        <div class="event-group">
+          <h4 class="event-cat"><span aria-hidden="true">🏅</span> Спорт</h4>
+          <div class="event-grid">
+            <article class="event-card">
+              <span class="event-date">6–22 февраля</span>
+              <p>XXV зимние Олимпийские игры прошли в Милане и Кортине-д’Ампеццо (Италия); в марте там же состоялись зимние Паралимпийские игры.</p>
+            </article>
+            <article class="event-card">
+              <span class="event-date">11 июня — 19 июля</span>
+              <p>ЧМ-2026 по футболу в США, Канаде и Мексике: впервые участвовали 48 сборных. В финале Испания обыграла Аргентину 1:0 — гол Феррана Торреса на 106-й минуте.</p>
+            </article>
+            <article class="event-card">
+              <span class="event-date">31 октября — 13 ноября</span>
+              <p>В Дакаре (Сенегал) прошли IV летние юношеские Олимпийские игры.</p>
+            </article>
+            <article class="event-card">
+              <span class="event-date">22 ноября — 10 декабря</span>
+              <p>Жавохир Синдаров выиграл шахматный матч в Женеве и стал 19-м чемпионом мира.</p>
+            </article>
+          </div>
+        </div>
+
+        <div class="event-group">
+          <h4 class="event-cat"><span aria-hidden="true">🚀</span> Технологии и космос</h4>
+          <div class="event-grid">
+            <article class="event-card">
+              <span class="event-date">1–6 апреля</span>
+              <p>Миссия «Артемида-2» совершила первый за 54 года пилотируемый облёт Луны; 6 апреля экипаж установил рекорд удаления от Земли — 406 771 км.</p>
+            </article>
+            <article class="event-card">
+              <span class="event-date">20 апреля</span>
+              <p>Apple объявила о смене гендиректора: с 1 сентября Тим Кук стал исполнительным председателем совета директоров, а компанию возглавил Джон Тернус.</p>
+            </article>
+            <article class="event-card">
+              <span class="event-date">12 июня</span>
+              <p>Илон Маск стал первым в истории триллионером.</p>
+            </article>
+            <article class="event-card">
+              <span class="event-date">27 сентября</span>
+              <p>Полностью управляемый искусственным интеллектом самолёт перелетел через всю территорию США — от Калифорнии до Северной Каролины.</p>
+            </article>
+            <article class="event-card">
+              <span class="event-date">12 ноября</span>
+              <p>Основатель и бессменный CEO Nvidia Дженсен Хуанг ушёл в отставку на фоне шпионского скандала.</p>
+            </article>
+            <article class="event-card">
+              <span class="event-date">19 ноября</span>
+              <p>«Вояджер-1» стал первым рукотворным объектом, удалившимся от Земли на расстояние одного светового дня.</p>
+            </article>
+            <article class="event-card">
+              <span class="event-date">21 ноября</span>
+              <p>Космический аппарат BepiColombo вышел на орбиту Меркурия.</p>
+            </article>
+          </div>
+        </div>
+
+        <div class="event-group">
+          <h4 class="event-cat"><span aria-hidden="true">🎭</span> Культура</h4>
+          <div class="event-grid">
+            <article class="event-card">
+              <span class="event-date">12–16 мая</span>
+              <p>«Евровидение-2026» прошло в Вене: победила представительница Болгарии Дара с песней «Bangaranga».</p>
+            </article>
+            <article class="event-card">
+              <span class="event-date">10 июня</span>
+              <p>В Барселоне освятили и открыли центральную башню Саграда Фамилия — через 100 лет после смерти Антонио Гауди.</p>
+            </article>
+            <article class="event-card">
+              <span class="event-date">4 июля</span>
+              <p>США отпраздновали 250-летие независимости.</p>
+            </article>
+            <article class="event-card">
+              <span class="event-date">19 ноября</span>
+              <p>Вышла Grand Theft Auto VI — спустя 13 лет после предыдущей части.</p>
+            </article>
+          </div>
+        </div>
+
+        <div class="event-group">
+          <h4 class="event-cat"><span aria-hidden="true">🌿</span> Наука и природа</h4>
+          <div class="event-grid">
+            <article class="event-card">
+              <span class="event-date">12 августа</span>
+              <p>Полное солнечное затмение наблюдали в Испании, Исландии, Гренландии, России, Беларуси и Португалии.</p>
+            </article>
+            <article class="event-card">
+              <span class="event-date">17 сентября</span>
+              <p>Учёные впервые за 100 лет открыли и описали новый вид диких кошек — Leopardus tilcayo из туманных лесов боливийских Анд.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+
+      <p class="results-source">Мемы — по подборке «Ленты.ру» (ноябрь 2026). События — по открытым данным (Википедия) на 20 декабря 2026 года.</p>
     </section>
   </main>
 
   <footer class="foot">
     <p class="foot-line">С теплом и волшебством <span aria-hidden="true">✦</span> Тайный Санта</p>
+    <p class="egg-status" id="eggStatus" hidden></p>
     <p class="stats" id="stats" hidden></p>
   </footer>
 
-  <script src="assets/app.js?v=5"></script>
+  <div class="misters" id="misters" aria-label="Говорящий бюст «Некий Мистер П»">
+    <button class="mister mister-left" type="button" data-side="left" aria-label="Некий Мистер П слева — услышать реплику">
+      <img src="assets/mister-p.webp" width="360" height="414" alt="" draggable="false">
+      <span class="mister-plaque">Некий Мистер П</span>
+    </button>
+    <button class="mister mister-right" type="button" data-side="right" aria-label="Некий Мистер П справа — услышать реплику">
+      <img src="assets/mister-p.webp" width="360" height="414" alt="" draggable="false">
+      <span class="mister-plaque">Некий Мистер П</span>
+    </button>
+  </div>
+
+  <div class="bubble" id="bubble" role="status" aria-live="polite" hidden>
+    <button class="bubble-close" id="bubbleClose" type="button" aria-label="Закрыть реплику">×</button>
+    <p class="bubble-text" id="bubbleText"></p>
+    <span class="bubble-sign">— Некий Мистер П</span>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="assets/app.js?v=6"></script>
 </body>
 </html>
