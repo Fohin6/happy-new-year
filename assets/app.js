@@ -423,22 +423,42 @@
   const bubbleText = document.getElementById('bubbleText');
   const bubbleClose = document.getElementById('bubbleClose');
 
-  const MISTER_LINES = [
-    'Я — Некий Мистер П, бронзовый свидетель эпохи. Смотрите, как бы этот год не посмотрел на вас в ответ.',
-    'Гирлянда любит аплодисменты! Пять раз по имени бренда — и она пустится в пляс.',
-    'Снежинки на экране шепчут: коснись их трижды — и поднимется вьюга.',
-    'Древний код сильнее времени: ↑ ↑ ↓ ↓ ← → ← → B A. Нет клавиатуры? Семь раз по бейджу «2027».',
-    'Три повтора подряд — и судьба переменчива, как случайный подарок.',
-    'Три подарка, три финала. Собери все — и гирлянда засияет золотом.',
-    'Конфетти после финала — не случайность. Это знак свыше. Ну, или моя работа.',
-    'В первоисточнике страницы спрятано больше, чем видит глаз. Загляни в консоль.',
-    'Я видел, как начинался 2026-й. Потом начался 2027-й. Я всё ещё здесь, на всякий случай.',
-    'Моя бронза переживёт и этот год. Чего и вам желаю — но не в бронзе, а в здравии.',
-    'Итоги года — ниже. Я бы сказал, что это летопись, но я скромен.',
-    { pre: 'Слышишь, как звенит бронза? Это ', link: 'ZOV', href: 'https://muz.lc/JFvWg', post: ' — нажми, и эпоха зазвучит.' }
-  ];
+  // у левого и правого Мистера П свои наборы реплик: подсказки не повторяются,
+  // а остальное — пафосные изречения бронзовой эпохи
+  const MISTER_LINES = {
+    left: [
+      'Я — Некий Мистер П, бронзовый свидетель эпохи. Смотрите, как бы этот год не посмотрел на вас в ответ.',
+      'Гирлянда любит аплодисменты! Пять раз по имени бренда — и она пустится в пляс.',
+      'Я видел, как начинался 2026-й. Потом начался 2027-й. Я всё ещё здесь, на всякий случай.',
+      'Древний код сильнее времени: ↑ ↑ ↓ ↓ ← → ← → B A. Нет клавиатуры? Семь раз по бейджу «2027».',
+      'Моя бронза переживёт и этот год. Чего и вам желаю — но не в бронзе, а в здравии.',
+      'Три повтора подряд — и судьба переменчива, как случайный подарок.',
+      'Меня отлили в бронзе, но не в бронзе дело. Дело — в осанке.',
+      'Я не даю советов. Я вещаю. А вещание, в отличие от советов, бесплатно.',
+      'В первоисточнике страницы спрятано больше, чем видит глаз. Загляни в консоль.',
+      'Итоги года — ниже. Я бы сказал, что это летопись, но я скромен.',
+      'Если жизнь даёт вам лимоны — сделайте вид, что просили гранит.',
+      'Улыбайтесь. Камера всё равно где-то есть.',
+      'Слушайте тишину. Иногда в ней слышится «6-7».'
+    ],
+    right: [
+      'Я — Некий Мистер П. Тот, что справа. Тот, что слева, — тоже я, но с другой стороны бронзы.',
+      'Снежинки на экране шепчут: коснись их трижды — и поднимется вьюга.',
+      'Бронза не стареет. Она приобретает патину. Это почти то же самое, но звучит дороже.',
+      'Три подарка, три финала. Собери все — и гирлянда засияет золотом.',
+      'Я пережил все новогодние корпоративы этого года. Молча. Это тоже подвиг.',
+      'Конфетти после финала — не случайность. Это знак свыше. Ну, или моя работа.',
+      'Мемы в итогах не только читают. Нажми на любой — и он зазвучит.',
+      'Оливье, мандарины, гирлянды… Я наблюдаю за этим с достоинством.',
+      { pre: 'Слышишь, как звенит бронза? Это ', link: 'ZOV', href: 'https://muz.lc/JFvWg', post: ' — нажми, и эпоха зазвучит.' },
+      'С правой стороны виднее. Особенно итоги года.',
+      'Если вам грустно — посмотрите на меня. Мне хуже: я застыл в торжественной позе навсегда.',
+      'Обещаю: в новом году будет лучше. Я уже отлит в этой уверенности.',
+      'Не благодарите. Лучше нажмите на что-нибудь блестящее.'
+    ]
+  };
 
-  let misterLine = -1;
+  const misterPos = { left: -1, right: -1 };
   let bubbleTimer = 0;
 
   function renderMisterLine(line) {
@@ -468,14 +488,16 @@
 
   function showMisterLine(side) {
     if (!bubble || !bubbleText) return;
-    const next = misterLine < 0
-      ? Math.floor(Math.random() * MISTER_LINES.length)
-      : (misterLine + 1) % MISTER_LINES.length;
-    misterLine = next;
-    renderMisterLine(MISTER_LINES[next]);
+    const key = side === 'right' ? 'right' : 'left';
+    const lines = MISTER_LINES[key];
+    const next = misterPos[key] < 0
+      ? Math.floor(Math.random() * lines.length)
+      : (misterPos[key] + 1) % lines.length;
+    misterPos[key] = next;
+    renderMisterLine(lines[next]);
     bubble.hidden = false;
-    bubble.classList.toggle('bubble-left', side !== 'right');
-    bubble.classList.toggle('bubble-right', side === 'right');
+    bubble.classList.toggle('bubble-left', key === 'left');
+    bubble.classList.toggle('bubble-right', key === 'right');
     clearTimeout(bubbleTimer);
     bubbleTimer = setTimeout(hideBubble, 10000);
   }
@@ -626,6 +648,8 @@
     loader.hidden = false;
     screen.classList.remove('replay');
     stopConfetti(true);
+    stopMemeSound();
+    markSounding(null);
 
     runFakeLoading(() => {
       // на телефонах разворачиваем экран на весь экран
@@ -948,6 +972,406 @@
     printConsoleHints();
   }
 
+  /* ======================= звуки мемов ======================= */
+
+  // Нажатие на карточку мема запускает короткий синтезированный звук (Web Audio)
+  // и озвучку фразы встроенным голосом браузера — без сторонних аудиофайлов.
+  let audioCtx = null;
+  let noiseBuffer = null;
+  let activeSound = null;
+  let speechToken = 0;
+  let soundCard = null;
+  let soundCardTimer = 0;
+
+  function getAudio() {
+    if (!audioCtx) {
+      const Ctor = window.AudioContext || window.webkitAudioContext;
+      if (!Ctor) return null;
+      try { audioCtx = new Ctor(); } catch (e) { audioCtx = null; }
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      try { audioCtx.resume(); } catch (e) { /* возобновим при следующем клике */ }
+    }
+    return audioCtx;
+  }
+
+  function getNoiseBuffer(ctx) {
+    if (noiseBuffer && noiseBuffer.sampleRate === ctx.sampleRate) return noiseBuffer;
+    const len = Math.max(1, Math.floor(ctx.sampleRate * 1.2));
+    noiseBuffer = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = noiseBuffer.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    return noiseBuffer;
+  }
+
+  // один тон с огибающей; freq → to (скольжение), vib — вибрато в Гц
+  function tone(ctx, out, o) {
+    const t = ctx.currentTime + (o.at || 0);
+    const dur = o.dur || 0.2;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = o.type || 'sine';
+    const f0 = o.freq;
+    const f1 = o.to || f0;
+    osc.frequency.setValueAtTime(Math.max(20, f0), t);
+    if (f1 !== f0) osc.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+
+    const peak = Math.max(0.0002, o.gain == null ? 0.15 : o.gain);
+    const attack = o.attack == null ? 0.008 : o.attack;
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(peak, t + Math.min(attack, dur * 0.5));
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+
+    osc.connect(gain);
+    gain.connect(out);
+    osc.start(t);
+    osc.stop(t + dur + 0.04);
+
+    if (o.vib) {
+      const lfo = ctx.createOscillator();
+      const lfoGain = ctx.createGain();
+      lfo.frequency.value = o.vib;
+      lfoGain.gain.value = o.vibDepth || 20;
+      lfo.connect(lfoGain);
+      lfoGain.connect(osc.frequency);
+      lfo.start(t);
+      lfo.stop(t + dur + 0.04);
+    }
+  }
+
+  // шумовой всплеск (хруст, «вжух», гул толпы, рычание)
+  function noise(ctx, out, o) {
+    const t = ctx.currentTime + (o.at || 0);
+    const dur = o.dur || 0.3;
+    const src = ctx.createBufferSource();
+    src.buffer = getNoiseBuffer(ctx);
+    src.loop = true;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = o.type || 'bandpass';
+    const f0 = o.freq || 800;
+    const f1 = o.to || f0;
+    filter.frequency.setValueAtTime(Math.max(30, f0), t);
+    if (f1 !== f0) filter.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur);
+    filter.Q.value = o.q == null ? 1 : o.q;
+
+    const gain = ctx.createGain();
+    const peak = Math.max(0.0002, o.gain == null ? 0.15 : o.gain);
+    const attack = o.attack == null ? 0.01 : o.attack;
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(peak, t + Math.min(attack, dur * 0.5));
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(out);
+    src.start(t);
+    src.stop(t + dur + 0.04);
+  }
+
+  // русский голос браузера: undefined — список ещё не загрузился, null — русского голоса нет
+  function pickRuVoice() {
+    try {
+      const synth = window.speechSynthesis;
+      const voices = synth && synth.getVoices ? synth.getVoices() : [];
+      if (!voices || !voices.length) return undefined;
+      for (const v of voices) {
+        if (/^ru([-_]|$)/i.test(v.lang || '')) return v;
+      }
+      return null;
+    } catch (e) {
+      return undefined;
+    }
+  }
+
+  function speakMeme(text, opts, token, delayMs) {
+    if (!text || !('speechSynthesis' in window) || typeof SpeechSynthesisUtterance !== 'function') return;
+    const synth = window.speechSynthesis;
+    const run = () => {
+      if (token !== speechToken) return;
+      try {
+        const u = new SpeechSynthesisUtterance(text);
+        const voice = pickRuVoice();
+        if (voice === null) return; // русского голоса нет — не коверкаем фразу
+        if (voice) u.voice = voice;
+        u.lang = 'ru-RU';
+        if (opts) {
+          if (opts.pitch != null) u.pitch = opts.pitch;
+          if (opts.rate != null) u.rate = opts.rate;
+          if (opts.volume != null) u.volume = opts.volume;
+        }
+        synth.speak(u);
+      } catch (e) { /* голос недоступен */ }
+    };
+    if (delayMs) setTimeout(run, delayMs);
+    else run();
+  }
+
+  function markSounding(card, ms) {
+    if (soundCardTimer) {
+      clearTimeout(soundCardTimer);
+      soundCardTimer = 0;
+    }
+    if (soundCard) soundCard.classList.remove('is-sounding');
+    soundCard = null;
+    if (!card) return;
+    soundCard = card;
+    card.classList.remove('is-sounding');
+    void card.offsetWidth; // перезапуск анимации эмодзи при повторном клике
+    card.classList.add('is-sounding');
+    soundCardTimer = setTimeout(() => {
+      card.classList.remove('is-sounding');
+      if (soundCard === card) soundCard = null;
+      soundCardTimer = 0;
+    }, ms || 1800);
+  }
+
+  function stopMemeSound() {
+    speechToken += 1;
+    try {
+      if ('speechSynthesis' in window && window.speechSynthesis) window.speechSynthesis.cancel();
+    } catch (e) { /* без голоса */ }
+    if (activeSound && audioCtx) {
+      const now = audioCtx.currentTime;
+      const old = activeSound;
+      activeSound = null;
+      try {
+        if (typeof old.gain.cancelAndHoldAtTime === 'function') old.gain.cancelAndHoldAtTime(now);
+        else old.gain.cancelScheduledValues(now);
+        old.gain.setTargetAtTime(0.0001, now, 0.015);
+      } catch (e) { /* уже отключён */ }
+      setTimeout(() => { try { old.disconnect(); } catch (e) {} }, 160);
+    } else {
+      activeSound = null;
+    }
+  }
+
+  const MEME_SOUNDS = {
+    // 01. Данил Колбасенко — мальчик просто прокричал своё имя
+    kolbasenko: {
+      dur: 2200,
+      say: 'Данил Колбасенко!',
+      sayOpts: { pitch: 1.25, rate: 1.05, volume: 1 },
+      sayDelay: 140,
+      play(ctx, out) {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(ctx, out, { type: 'square', freq: f, dur: 0.12, gain: 0.07, at: i * 0.075 }));
+        noise(ctx, out, { dur: 0.35, freq: 900, to: 2600, gain: 0.05, q: 0.8, at: 0.02 });
+      }
+    },
+    // 02. «Возьми телефон, детка» — строчка из трека и домашний танец
+    phone: {
+      dur: 2400,
+      say: 'Возьми телефон, детка',
+      sayOpts: { pitch: 0.95, rate: 0.92, volume: 1 },
+      sayDelay: 380,
+      play(ctx, out) {
+        noise(ctx, out, { dur: 0.16, freq: 180, q: 2, gain: 0.08, at: 0 }); // вибрация телефона
+        [659.25, 783.99, 880, 783.99, 659.25].forEach((f, i) => tone(ctx, out, { type: 'triangle', freq: f, dur: 0.16, gain: 0.12, at: 0.06 + i * 0.11 }));
+      }
+    },
+    // 03. Панч — макака из зоопарка Итикавы
+    punch: {
+      dur: 1800,
+      say: 'Панч!',
+      sayOpts: { pitch: 1.7, rate: 0.95, volume: 1 },
+      sayDelay: 380,
+      play(ctx, out) {
+        const whoop = (at, f0, f1, d) => {
+          tone(ctx, out, { type: 'sine', freq: f0, to: f1, dur: d, gain: 0.16, at, vib: 24, vibDepth: 28 });
+          noise(ctx, out, { dur: d, freq: 800, to: 1300, gain: 0.035, q: 1.5, at });
+        };
+        whoop(0, 340, 720, 0.16);
+        whoop(0.17, 380, 820, 0.2);
+      }
+    },
+    // 04. «Муся, это ты?» — кошка (и не только)
+    musya: {
+      dur: 2500,
+      say: 'Муся, это ты?',
+      sayOpts: { pitch: 1.15, rate: 0.92, volume: 1 },
+      sayDelay: 620,
+      play(ctx, out) {
+        tone(ctx, out, { type: 'triangle', freq: 620, to: 1050, dur: 0.2, gain: 0.13, at: 0.02, vib: 6, vibDepth: 22 });
+        tone(ctx, out, { type: 'triangle', freq: 1050, to: 560, dur: 0.34, gain: 0.12, at: 0.2, vib: 6, vibDepth: 26 });
+      }
+    },
+    // 05. Собака-серфер Пиббл — сёрф-перебор и шум волны
+    pibble: {
+      dur: 2100,
+      say: 'Пиббл!',
+      sayOpts: { pitch: 1.45, rate: 1.05, volume: 1 },
+      sayDelay: 160,
+      play(ctx, out) {
+        [329.63, 415.3, 493.88, 659.25].forEach((f, i) => tone(ctx, out, { type: 'triangle', freq: f, dur: 0.3, gain: 0.1, at: i * 0.09 }));
+        noise(ctx, out, { dur: 0.9, freq: 420, to: 1300, gain: 0.055, q: 0.7, at: 0.05, attack: 0.35 });
+      }
+    },
+    // 06. Черемша — абсурдный ИИ-гибрид льва и зайца
+    cheremsha: {
+      dur: 2100,
+      say: 'Черемша…',
+      sayOpts: { pitch: 0.65, rate: 0.88, volume: 1 },
+      sayDelay: 620,
+      play(ctx, out) {
+        [[0, 1300], [0.1, 1000], [0.2, 1600], [0.32, 1150]].forEach(([at, f]) => {
+          noise(ctx, out, { dur: 0.08, freq: f, q: 2.2, gain: 0.17, at });
+        });
+        tone(ctx, out, { type: 'sawtooth', freq: 92, to: 78, dur: 0.6, gain: 0.11, at: 0.06, vib: 17, vibDepth: 10 });
+      }
+    },
+    // 07. ИИ-фрукты — бесконечный сериал про Клубнику, Банан и Яблоко
+    fruits: {
+      dur: 2800,
+      say: 'Клубника, Банан, Яблоко!',
+      sayOpts: { pitch: 1.3, rate: 1.15, volume: 1 },
+      sayDelay: 420,
+      play(ctx, out) {
+        [1046.5, 1318.5, 1568, 1975.5, 2093].forEach((f, i) => tone(ctx, out, { type: 'sine', freq: f, dur: 0.1, gain: 0.11, at: i * 0.07 }));
+        tone(ctx, out, { type: 'square', freq: 300, to: 920, dur: 0.34, gain: 0.035, at: 0.02, vib: 28, vibDepth: 40 });
+      }
+    },
+    // 08. Пухососы — синие роботы-пылесосы для тополиного пуха
+    pukhososy: {
+      dur: 2600,
+      say: 'Пухососы!',
+      sayOpts: { pitch: 1.25, rate: 1.05, volume: 1 },
+      sayDelay: 760,
+      play(ctx, out) {
+        noise(ctx, out, { dur: 0.42, freq: 320, to: 1700, gain: 0.12, q: 3, at: 0, attack: 0.08 });
+        noise(ctx, out, { dur: 0.42, freq: 1700, to: 420, gain: 0.11, q: 3, at: 0.42 });
+        tone(ctx, out, { type: 'sawtooth', freq: 58, dur: 0.85, gain: 0.055, at: 0, vib: 26, vibDepth: 16 });
+      }
+    },
+    // 09. «6-7» (сикс-севен) — фраза, которая ничего не значит
+    sixseven: {
+      dur: 1900,
+      say: 'Шесть. Семь!',
+      sayOpts: { pitch: 1.1, rate: 0.95, volume: 1 },
+      sayDelay: 200,
+      play(ctx, out) {
+        tone(ctx, out, { type: 'triangle', freq: 440, dur: 0.2, gain: 0.15, at: 0 });
+        tone(ctx, out, { type: 'triangle', freq: 659.25, dur: 0.26, gain: 0.15, at: 0.14 });
+        tone(ctx, out, { type: 'sine', freq: 1318.5, dur: 0.1, gain: 0.06, at: 0.14 });
+      }
+    },
+    // 10. Эрлинг Холанд — стадионная труба и гул трибун
+    haaland: {
+      dur: 2600,
+      say: 'Холанд! Холанд!',
+      sayOpts: { pitch: 0.85, rate: 0.88, volume: 1 },
+      sayDelay: 320,
+      play(ctx, out) {
+        tone(ctx, out, { type: 'sawtooth', freq: 130.81, dur: 0.42, gain: 0.1, at: 0 });
+        tone(ctx, out, { type: 'sawtooth', freq: 196, dur: 0.42, gain: 0.1, at: 0.36 });
+        tone(ctx, out, { type: 'sawtooth', freq: 261.63, dur: 0.7, gain: 0.11, at: 0.72, vib: 5, vibDepth: 3 });
+        noise(ctx, out, { dur: 1.3, freq: 520, q: 0.6, gain: 0.05, at: 0.05, attack: 0.4, type: 'lowpass' });
+      }
+    },
+    // 11. Мбаппе — диктатор: драматичное «дун-дун-ДУН»
+    mbappe: {
+      dur: 2800,
+      say: 'Мбаппе — диктатор.',
+      sayOpts: { pitch: 0.65, rate: 0.9, volume: 1 },
+      sayDelay: 620,
+      play(ctx, out) {
+        tone(ctx, out, { type: 'sawtooth', freq: 82.41, dur: 0.26, gain: 0.14, at: 0 });
+        tone(ctx, out, { type: 'sawtooth', freq: 98, dur: 0.26, gain: 0.14, at: 0.3 });
+        tone(ctx, out, { type: 'sawtooth', freq: 123.47, dur: 0.75, gain: 0.15, at: 0.6, vib: 5, vibDepth: 2.5 });
+        tone(ctx, out, { type: 'triangle', freq: 246.94, dur: 0.75, gain: 0.06, at: 0.6 });
+      }
+    },
+    // 12. Зазеркалье — ретро-3D-вселенная с жутким закадровым голосом
+    zazerkalye: {
+      dur: 3000,
+      say: 'Добро пожаловать в Зазеркалье…',
+      sayOpts: { pitch: 0.55, rate: 0.85, volume: 1 },
+      sayDelay: 320,
+      play(ctx, out) {
+        tone(ctx, out, { type: 'sawtooth', freq: 420, to: 170, dur: 0.9, gain: 0.055, at: 0, vib: 5, vibDepth: 16 });
+        tone(ctx, out, { type: 'sawtooth', freq: 425, to: 166, dur: 0.9, gain: 0.055, at: 0.03, vib: 5, vibDepth: 16 });
+        noise(ctx, out, { dur: 0.9, freq: 240, q: 0.8, gain: 0.05, at: 0, type: 'lowpass' });
+      }
+    },
+    // 13. «Я тебя могну» — мощный удар и танец под «ЦУ Е ФА»
+    mognu: {
+      dur: 2200,
+      say: 'Я тебя могну!',
+      sayOpts: { pitch: 0.95, rate: 1.05, volume: 1 },
+      sayDelay: 180,
+      play(ctx, out) {
+        [261.63, 329.63, 392].forEach((f) => tone(ctx, out, { type: 'sawtooth', freq: f, dur: 0.24, gain: 0.07, at: 0 }));
+        tone(ctx, out, { type: 'sine', freq: 180, to: 760, dur: 0.24, gain: 0.13, at: 0.03 });
+        tone(ctx, out, { type: 'sine', freq: 95, to: 46, dur: 0.36, gain: 0.2, at: 0.46 });
+      }
+    },
+    // 14. «Вот такая фигня, собачка» — тигр в ванне и пёс рядом
+    dog: {
+      dur: 3000,
+      say: 'Вот такая фигня, собачка.',
+      sayOpts: { pitch: 0.9, rate: 0.95, volume: 1 },
+      sayDelay: 520,
+      play(ctx, out) {
+        const bark = (at) => {
+          tone(ctx, out, { type: 'sawtooth', freq: 210, to: 96, dur: 0.12, gain: 0.14, at });
+          noise(ctx, out, { dur: 0.09, freq: 720, q: 1.2, gain: 0.08, at });
+        };
+        bark(0);
+        bark(0.18);
+      }
+    },
+    // 15. Игорь Синяк — «общероссийская бабушка» и бабушкины переборы
+    sinyak: {
+      dur: 2900,
+      say: 'Здравствуйте, я Игорь Синяк!',
+      sayOpts: { pitch: 1.3, rate: 0.92, volume: 1 },
+      sayDelay: 280,
+      play(ctx, out) {
+        [329.63, 440, 554.37, 659.25].forEach((f, i) => tone(ctx, out, { type: 'triangle', freq: f, dur: 0.28, gain: 0.1, at: i * 0.1 }));
+      }
+    }
+  };
+
+  function playMemeSound(key, card) {
+    const spec = MEME_SOUNDS[key];
+    if (!spec) return;
+    stopMemeSound();
+    const token = speechToken;
+    const ctx = getAudio();
+    if (ctx) {
+      try {
+        const master = ctx.createGain();
+        master.gain.value = 0.9;
+        master.connect(ctx.destination);
+        activeSound = master;
+        spec.play(ctx, master);
+      } catch (e) {
+        // синтез не собрался — останется хотя бы голос
+      }
+    }
+    speakMeme(spec.say, spec.sayOpts, token, spec.sayDelay || 0);
+    markSounding(card, spec.dur);
+  }
+
+  function initMemeSounds() {
+    const cards = Array.from(document.querySelectorAll('.meme-card'));
+    cards.forEach((card) => {
+      const key = card.getAttribute('data-meme');
+      if (!key || !MEME_SOUNDS[key]) return;
+      const title = card.querySelector('h4');
+      card.classList.add('is-soundable');
+      card.setAttribute('role', 'button');
+      card.setAttribute('tabindex', '0');
+      card.setAttribute('aria-label', (title ? title.textContent : 'Мем') + ' — послушать звук мема');
+      card.addEventListener('click', () => playMemeSound(key, card));
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+          e.preventDefault();
+          playMemeSound(key, card);
+        }
+      });
+    });
+  }
+
   /* ---------- обработчики подарка ---------- */
 
   openBtn.addEventListener('click', () => {
@@ -1005,6 +1429,7 @@
   });
 
   initEggs();
+  initMemeSounds();
 
   /* ======================= попытка закрыть вкладку ======================= */
 

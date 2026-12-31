@@ -838,6 +838,21 @@ body.collector .egg-status {
   letter-spacing: 1.1px;
 }
 
+.memes-hint {
+  margin: -6px 0 12px;
+  font-size: 11px;
+  line-height: 1.4;
+  letter-spacing: 0.3px;
+  color: var(--muted);
+}
+
+.memes-hint span {
+  display: inline-block;
+  margin-right: 5px;
+  font-size: 12px;
+  letter-spacing: 0;
+}
+
 .meme-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -849,12 +864,49 @@ body.collector .egg-status {
   border-radius: 8px;
   border: 1px solid rgba(255, 255, 255, 0.04);
   background: var(--surface-2);
-  transition: background-color 0.16s ease, transform 0.16s ease;
+  transition: background-color 0.16s ease, transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.meme-card.is-soundable {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .meme-card:hover {
   background: var(--surface-3);
+  border-color: rgba(30, 215, 96, 0.26);
   transform: translateY(-2px);
+}
+
+.meme-card:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.meme-card:active {
+  transform: translateY(0) scale(0.985);
+}
+
+.meme-card.is-sounding {
+  border-color: var(--green);
+  background: var(--surface-3);
+  box-shadow: 0 0 0 1px rgba(30, 215, 96, 0.42), var(--shadow-medium);
+  transform: translateY(-2px);
+}
+
+.meme-card.is-sounding .meme-emoji {
+  display: inline-block;
+  animation: memeBounce 0.48s ease 2;
+}
+
+.meme-card.is-sounding .meme-rank {
+  color: var(--green);
+}
+
+@keyframes memeBounce {
+  0%, 100% { transform: translateY(0) scale(1) rotate(0deg); }
+  30%      { transform: translateY(-5px) scale(1.2) rotate(-9deg); }
+  62%      { transform: translateY(0) scale(1.08) rotate(7deg); }
 }
 
 .meme-top {
@@ -943,16 +995,6 @@ body.collector .egg-status {
   font-size: 12.5px;
   line-height: 1.46;
   color: var(--muted);
-}
-
-.results-source {
-  margin: 22px 0 0;
-  padding-top: 14px;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
-  font-size: 11px;
-  line-height: 1.5;
-  color: var(--muted);
-  opacity: 0.8;
 }
 
 /* ---------- говорящий бюст «Некий Мистер П» ---------- */
@@ -1268,7 +1310,8 @@ body.collector .egg-status {
 @media (prefers-reduced-motion: reduce) {
   .status i, .hook i, .cta::after, .cta-icon, .spinner, .intro-note.is-over,
   .flake, .garland .bulb, body.snowstorm .flake, body.party .garland .bulb,
-  body.santa .garland .bulb, .cheer.show, .toast, .bubble {
+  body.santa .garland .bulb, .cheer.show, .toast, .bubble,
+  .meme-card.is-sounding .meme-emoji {
     animation: none !important;
   }
   .cheer.show { opacity: 1; }

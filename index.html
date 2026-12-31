@@ -9,7 +9,7 @@
   <meta name="description" content="Новогоднее поздравление с сюрпризом.">
   <title>С Новым годом!</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%231ed760'/%3E%3Cpath d='M25 19l22 13-22 13z' fill='%23000'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="assets/style.css?v=6">
+  <link rel="stylesheet" href="assets/style.css?v=7">
 </head>
 <body>
   <canvas id="snow" aria-hidden="true"></canvas>
@@ -120,78 +120,79 @@
           <h3>Мемы года</h3>
           <span class="count-pill">15</span>
         </div>
+        <p class="memes-hint"><span aria-hidden="true">🔊</span> Нажми на любой мем — он зазвучит</p>
         <div class="meme-grid">
-          <article class="meme-card">
+          <article class="meme-card" data-meme="kolbasenko">
             <div class="meme-top"><span class="meme-emoji" aria-hidden="true">🎙️</span><span class="meme-rank">01</span></div>
             <h4>Данил Колбасенко</h4>
             <p>Мальчик, который на стриме Кирилла Костюкевича просто прокричал своё имя — и стал голосом недопонимания между поколениями.</p>
           </article>
-          <article class="meme-card">
+          <article class="meme-card" data-meme="phone">
             <div class="meme-top"><span class="meme-emoji" aria-hidden="true">📱</span><span class="meme-rank">02</span></div>
             <h4>«Возьми телефон, детка»</h4>
             <p>Строчка из трека Toxis Nobody и домашний танец, который в феврале подхватил весь Рунет — вместе с нейросетями.</p>
           </article>
-          <article class="meme-card">
+          <article class="meme-card" data-meme="punch">
             <div class="meme-top"><span class="meme-emoji" aria-hidden="true">🐒</span><span class="meme-rank">03</span></div>
             <h4>Панч</h4>
             <p>Макака из зоопарка Итикавы с плюшевым орангутаном: за малыша переживал весь мир, а потом его наконец приняли в стаю.</p>
           </article>
-          <article class="meme-card">
+          <article class="meme-card" data-meme="musya">
             <div class="meme-top"><span class="meme-emoji" aria-hidden="true">🐈</span><span class="meme-rank">04</span></div>
             <h4>«Муся, это ты?»</h4>
             <p>Фраза из ролика про потерянную кошку, которая весной превратилась в универсальную подпись — от кошки до тигра.</p>
           </article>
-          <article class="meme-card">
+          <article class="meme-card" data-meme="pibble">
             <div class="meme-top"><span class="meme-emoji" aria-hidden="true">🐶</span><span class="meme-rank">05</span></div>
             <h4>Собака-серфер Пиббл</h4>
             <p>ИИ-щенок французского бульдога, который серфит под Milky и напоминает: радоваться мелочам можно даже в хаосе.</p>
           </article>
-          <article class="meme-card">
+          <article class="meme-card" data-meme="cheremsha">
             <div class="meme-top"><span class="meme-emoji" aria-hidden="true">🦁</span><span class="meme-rank">06</span></div>
             <h4>Черемша</h4>
             <p>Абсурдный ИИ-гибрид льва и зайца, который «жил в каждой советской квартире» — по версии постироничных псевдохроник.</p>
           </article>
-          <article class="meme-card">
+          <article class="meme-card" data-meme="fruits">
             <div class="meme-top"><span class="meme-emoji" aria-hidden="true">🍓</span><span class="meme-rank">07</span></div>
             <h4>ИИ-фрукты</h4>
             <p>Клубника, Банан и Яблоко женятся, разводятся и строят карьеру в бесконечном ИИ-сериале, пародирующем реалити-шоу.</p>
           </article>
-          <article class="meme-card">
+          <article class="meme-card" data-meme="pukhososy">
             <div class="meme-top"><span class="meme-emoji" aria-hidden="true">🤖</span><span class="meme-rank">08</span></div>
             <h4>Пухососы</h4>
             <p>Синие роботы, которые якобы собирают тополиный пух на московских улицах. Никто не проверял — зато появились пивовозы и борщевикососы.</p>
           </article>
-          <article class="meme-card">
+          <article class="meme-card" data-meme="sixseven">
             <div class="meme-top"><span class="meme-emoji" aria-hidden="true">6️⃣</span><span class="meme-rank">09</span></div>
             <h4>«6-7» (сикс-севен)</h4>
             <p>Фраза из песни Skrilla Doot Doot, которая ничего не значит. Именно поэтому её выкрикивает всё альфа-поколение.</p>
           </article>
-          <article class="meme-card">
+          <article class="meme-card" data-meme="haaland">
             <div class="meme-top"><span class="meme-emoji" aria-hidden="true">⚽</span><span class="meme-rank">10</span></div>
             <h4>Эрлинг Холанд</h4>
             <p>Норвежский форвард и песня «Haaland, Haaland» на мотив Moskau — главный герой мемов ЧМ-2026.</p>
           </article>
-          <article class="meme-card">
+          <article class="meme-card" data-meme="mbappe">
             <div class="meme-top"><span class="meme-emoji" aria-hidden="true">👑</span><span class="meme-rank">11</span></div>
             <h4>Мбаппе — диктатор</h4>
             <p>Килиан Мбаппе в образе «диктатора» и обидчивое «Мобут» из самолёта сборной Франции — главный футбольный мем мундиаля.</p>
           </article>
-          <article class="meme-card">
+          <article class="meme-card" data-meme="zazerkalye">
             <div class="meme-top"><span class="meme-emoji" aria-hidden="true">🪞</span><span class="meme-rank">12</span></div>
             <h4>Зазеркалье</h4>
             <p>Ретро-3D-вселенная про Акакия Куролесова и Сатору Арепыча: собственный лор, странная мимика и жуткий закадровый голос.</p>
           </article>
-          <article class="meme-card">
+          <article class="meme-card" data-meme="mognu">
             <div class="meme-top"><span class="meme-emoji" aria-hidden="true">💪</span><span class="meme-rank">13</span></div>
             <h4>«Я тебя могну»</h4>
             <p>Фраза из лексикона to mog и танец под трек «ЦУ Е ФА», который в конце лета повторяли все — от школьников до звёзд.</p>
           </article>
-          <article class="meme-card">
+          <article class="meme-card" data-meme="dog">
             <div class="meme-top"><span class="meme-emoji" aria-hidden="true">🛁</span><span class="meme-rank">14</span></div>
             <h4>«Вот такая фигня, собачка»</h4>
             <p>Тигр в ванне и пёс рядом — идеальная иллюстрация к любой нелепой, неловкой или безысходной ситуации.</p>
           </article>
-          <article class="meme-card">
+          <article class="meme-card" data-meme="sinyak">
             <div class="meme-top"><span class="meme-emoji" aria-hidden="true">👵</span><span class="meme-rank">15</span></div>
             <h4>Игорь Синяк</h4>
             <p>Блогер, чей ИИ-портрет в пилотке разыгрывал бабушек и дедушек по всей стране. Теперь он — «общероссийская бабушка».</p>
@@ -347,8 +348,6 @@
           </div>
         </div>
       </div>
-
-      <p class="results-source">Мемы — по подборке «Ленты.ру» (ноябрь 2026). События — по открытым данным (Википедия) на 20 декабря 2026 года.</p>
     </section>
   </main>
 
@@ -377,6 +376,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="assets/app.js?v=8"></script>
+  <script src="assets/app.js?v=9"></script>
 </body>
 </html>
