@@ -1,122 +1,92 @@
 (() => {
   'use strict';
 
-  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* ======================= счётчик посетителей ======================= */
 
-  /* ======================= снег ======================= */
+  const COUNTER_BASE = 'https://abacus.jasoncameron.dev';
+  const COUNTER_NS = 'fohin6-hny-2027';
+  const KEY_VISITED = 'hny_visited_v1';
+  const KEY_OPENED = 'hny_opened_v1';
 
-  const snowCanvas = document.getElementById('snow');
-  const sctx = snowCanvas.getContext('2d');
-  let flakes = [];
-  let sw = 0;
-  let sh = 0;
+  const statsEl = document.getElementById('stats');
+  const stats = { visits: 0, opened: 0 };
 
-  function makeFlakes() {
-    const count = Math.round(Math.min(150, Math.max(45, sw / 9)));
-    flakes = Array.from({ length: count }, () => ({
-      x: Math.random() * sw,
-      y: Math.random() * sh,
-      r: Math.random() * 1.8 + 0.7,
-      speed: Math.random() * 0.45 + 0.22,
-      drift: Math.random() * 0.5 - 0.25,
-      phase: Math.random() * Math.PI * 2,
-      alpha: Math.random() * 0.5 + 0.3
-    }));
+  function storeGet(key) {
+    try { return window.localStorage.getItem(key); } catch (e) { return null; }
   }
 
-  function resizeSnow() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    sw = window.innerWidth;
-    sh = window.innerHeight;
-    snowCanvas.width = Math.round(sw * dpr);
-    snowCanvas.height = Math.round(sh * dpr);
-    sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    makeFlakes();
-    if (reduceMotion) drawSnow(0);
+  function storeSet(key, value) {
+    try { window.localStorage.setItem(key, value); } catch (e) { /* приватный режим */ }
   }
 
-  function drawSnow(now) {
-    sctx.clearRect(0, 0, sw, sh);
-    for (const f of flakes) {
-      if (!reduceMotion) {
-        f.y += f.speed * (0.6 + f.r / 2.2);
-        f.x += f.drift + Math.sin(now / 1400 + f.phase) * 0.22;
-        if (f.y > sh + 6) { f.y = -6; f.x = Math.random() * sw; }
-        if (f.x > sw + 6) f.x = -6;
-        if (f.x < -6) f.x = sw + 6;
-      }
-      // серая тень + белая снежинка, чтобы снег было видно на светлом фоне
-      sctx.beginPath();
-      sctx.arc(f.x, f.y + 0.8, f.r + 1.1, 0, Math.PI * 2);
-      sctx.fillStyle = 'rgba(88, 97, 112, 0.26)';
-      sctx.fill();
-
-      sctx.beginPath();
-      sctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-      sctx.fillStyle = 'rgba(255,255,255,' + f.alpha + ')';
-      sctx.fill();
-    }
-    if (!reduceMotion) requestAnimationFrame(drawSnow);
+  function fetchJson(url, timeoutMs) {
+    const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs || 6000) : 0;
+    return fetch(url, { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))))
+      .finally(() => clearTimeout(timer));
   }
 
-  resizeSnow();
-  if (!reduceMotion) requestAnimationFrame(drawSnow);
-  window.addEventListener('resize', resizeSnow);
+  function counterUrl(action, key) {
+    return COUNTER_BASE + '/' + action + '/' + COUNTER_NS + '/' + key;
+  }
 
-  /* ======================= гирлянда ======================= */
+  function renderStats() {
+    if (!statsEl || !stats.visits) return;
+    let text = 'Посетителей: ' + stats.visits;
+    if (stats.opened > 0) text += ' · Подарок открыли: ' + stats.opened;
+    statsEl.textContent = text;
+    statsEl.hidden = false;
+  }
 
-  (function buildGarland() {
-    const svg = document.getElementById('garland');
-    if (!svg) return;
+  function fetchOpened() {
+    return fetchJson(counterUrl('get', 'opened'))
+      .then((data) => {
+        stats.opened = Number(data && data.value) || 0;
+        renderStats();
+      })
+      .catch(() => {});
+  }
 
-    const NS = 'http://www.w3.org/2000/svg';
-    const colors = ['#e5485f', '#e6a817', '#2fae7a', '#e8743b', '#c9913a'];
+  function initCounter() {
+    if (!statsEl || typeof fetch !== 'function') return;
 
-    const wire = document.createElementNS(NS, 'path');
-    wire.setAttribute('d', 'M0 8 Q150 72 300 8 Q450 72 600 8 Q750 72 900 8 Q1050 72 1200 8');
-    wire.setAttribute('fill', 'none');
-    wire.setAttribute('stroke', 'rgba(88, 95, 106, 0.45)');
-    wire.setAttribute('stroke-width', '2');
-    wire.setAttribute('stroke-linecap', 'round');
-    svg.appendChild(wire);
+    // «visits» увеличиваем один раз на браузер, потом только читаем
+    const visited = storeGet(KEY_VISITED) === '1';
+    const request = visited
+      ? fetchJson(counterUrl('get', 'visits'))
+      : fetchJson(counterUrl('hit', 'visits')).then((data) => {
+          storeSet(KEY_VISITED, '1');
+          return data;
+        });
 
-    // точки на каждой дуге: [смещение по X, высота]
-    const spots = [[45, 24], [90, 35], [150, 40], [210, 35], [255, 24]];
-    let n = 0;
+    request
+      .then((data) => {
+        stats.visits = Number(data && data.value) || 0;
+        renderStats();
+        return fetchOpened();
+      })
+      .catch(() => { /* сервис недоступен — просто не показываем счётчик */ });
+  }
 
-    for (let s = 0; s < 4; s++) {
-      for (const [dx, y] of spots) {
-        const cx = s * 300 + dx;
-        const cy = y + 7;
-        const g = document.createElementNS(NS, 'g');
-        g.setAttribute('style', '--c:' + colors[n % colors.length] + ';--d:' + (n * 0.23).toFixed(2) + 's');
+  // «opened» — сколько человек нажали «Открыть подарок» (один раз на браузер)
+  function countOpened() {
+    if (!statsEl) return;
+    if (storeGet(KEY_OPENED) === '1') return;
 
-        const cap = document.createElementNS(NS, 'rect');
-        cap.setAttribute('x', cx - 3.2);
-        cap.setAttribute('y', cy - 9);
-        cap.setAttribute('width', 6.4);
-        cap.setAttribute('height', 6);
-        cap.setAttribute('rx', 1.6);
-        cap.setAttribute('fill', '#5b626d');
+    fetchJson(counterUrl('hit', 'opened'))
+      .then((data) => {
+        storeSet(KEY_OPENED, '1');
+        const value = Number(data && data.value) || 0;
+        if (value > 0) {
+          stats.opened = value;
+          renderStats();
+        }
+      })
+      .catch(() => {});
+  }
 
-        const halo = document.createElementNS(NS, 'circle');
-        halo.setAttribute('cx', cx);
-        halo.setAttribute('cy', cy);
-        halo.setAttribute('r', 12);
-        halo.setAttribute('class', 'halo');
-
-        const bulb = document.createElementNS(NS, 'circle');
-        bulb.setAttribute('cx', cx);
-        bulb.setAttribute('cy', cy);
-        bulb.setAttribute('r', 6);
-        bulb.setAttribute('class', 'bulb');
-
-        g.append(cap, halo, bulb);
-        svg.appendChild(g);
-        n++;
-      }
-    }
-  })();
+  initCounter();
 
   /* ======================= поздравление ======================= */
 
@@ -180,6 +150,8 @@
     timerId = setInterval(updateTimer, 500);
   }
 
+  /* ---------- имитация загрузки ---------- */
+
   function resetLoader() {
     barFill.style.width = '0%';
     bar.setAttribute('aria-valuenow', '0');
@@ -223,6 +195,8 @@
     requestAnimationFrame(tick);
   }
 
+  /* ---------- воспроизведение (без элементов управления) ---------- */
+
   function startPlayback() {
     let revealed = false;
     const reveal = () => {
@@ -259,7 +233,7 @@
     screen.classList.remove('replay');
 
     runFakeLoading(() => {
-      // на телефонах разворачиваем экран на всю ширину
+      // на телефонах разворачиваем экран на весь экран
       const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
       if (coarse && typeof screen.requestFullscreen === 'function') {
         screen.requestFullscreen().catch(() => {});
@@ -268,7 +242,10 @@
     });
   }
 
-  openBtn.addEventListener('click', showLoader);
+  openBtn.addEventListener('click', () => {
+    countOpened();
+    showLoader();
+  });
 
   replayBtn.addEventListener('click', () => {
     if (loading) return;

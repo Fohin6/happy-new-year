@@ -5,32 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
-  <meta name="theme-color" content="#e9ecef">
+  <meta name="theme-color" content="#121212">
   <meta name="description" content="Новогоднее поздравление с сюрпризом.">
   <title>С Новым годом!</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232b2e34'/%3E%3Cpath d='M32 9l5.8 15.2L53 30l-15.2 5.8L32 51l-5.8-15.2L11 30l15.2-5.8z' fill='%23ffd166'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%231ed760'/%3E%3Cpath d='M25 19l22 13-22 13z' fill='%23000'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
-  <canvas id="snow" aria-hidden="true"></canvas>
-
-  <div class="bg" aria-hidden="true">
-    <span class="blob blob-1"></span>
-    <span class="blob blob-2"></span>
-    <span class="blob blob-3"></span>
-  </div>
-
   <!-- декоративные символы -->
   <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
-    <symbol id="sym-flake" viewBox="0 0 100 100">
-      <g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round">
-        <path d="M50 8v84M14 29l72 42M86 29L14 71"/>
-        <path d="M50 22l-8-8M50 22l8-8M50 78l-8 8M50 78l8 8"/>
-        <path d="M25 36l-3-11M25 36l11 2M75 36l3-11M75 36l-11 2M25 64l-3 11M25 64l11-2M75 64l3 11M75 64l-11-2"/>
-      </g>
-    </symbol>
     <symbol id="sym-gift" viewBox="0 0 64 64">
-      <g fill="none" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">
+      <g fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
         <rect x="10" y="27" width="44" height="27" rx="4"/>
         <rect x="6" y="18" width="52" height="10" rx="3"/>
         <path d="M32 18v36"/>
@@ -39,14 +24,20 @@
     </symbol>
   </svg>
 
-  <div class="top">
-    <svg class="garland" id="garland" viewBox="0 0 1200 84" aria-hidden="true" preserveAspectRatio="xMidYMid meet"></svg>
-  </div>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="С Новым годом — на главную">
+      <span class="brand-logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="15" height="15"><path d="M8 5.2v13.6L19 12z" fill="currentColor"/></svg>
+      </span>
+      <span class="brand-name">Новый год</span>
+    </a>
+    <span class="status"><i aria-hidden="true"></i>Онлайн</span>
+  </header>
 
   <main class="page">
     <section class="card" aria-labelledby="title">
       <header class="greeting">
-        <p class="eyebrow"><span aria-hidden="true">✦</span> Новогоднее поздравление <span aria-hidden="true">✦</span></p>
+        <p class="eyebrow">Новогоднее поздравление</p>
         <h1 id="title">С Новым годом!</h1>
         <p class="lead">Пусть новый, 2027-й, принесёт счастье, тепло и исполнение желаний.</p>
       </header>
@@ -59,14 +50,10 @@
 
         <div class="overlay" id="overlay">
           <div class="poster" aria-hidden="true">
-            <span class="glow"></span>
-            <svg class="flake flake-1"><use href="#sym-flake"/></svg>
-            <svg class="flake flake-2"><use href="#sym-flake"/></svg>
-            <svg class="flake flake-3"><use href="#sym-flake"/></svg>
-            <span class="star star-1">✦</span>
-            <span class="star star-2">✦</span>
-            <span class="star star-3">✦</span>
-            <span class="star star-4">✧</span>
+            <span class="ring ring-1"></span>
+            <span class="ring ring-2"></span>
+            <span class="ring ring-3"></span>
+            <svg class="poster-mark" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
           </div>
 
           <div class="intro" id="intro">
@@ -103,7 +90,10 @@
     </section>
   </main>
 
-  <footer class="foot">С теплом и волшебством <span aria-hidden="true">✦</span> Новый год</footer>
+  <footer class="foot">
+    <p class="foot-line">С теплом и волшебством <span aria-hidden="true">✦</span> Новый год</p>
+    <p class="stats" id="stats" hidden></p>
+  </footer>
 
   <script src="assets/app.js"></script>
 </body>
