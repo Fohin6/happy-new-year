@@ -380,15 +380,31 @@
     'assets/greeting-2.mp4',
     'assets/greeting-3.mp4'
   ];
+  // шансы появления: greeting.mp4 — 10%, остальные два — поровну (по 45%)
+  const VIDEO_WEIGHTS = {
+    'assets/greeting.mp4': 10,
+    'assets/greeting-2.mp4': 45,
+    'assets/greeting-3.mp4': 45
+  };
   let currentSource = '';
   let replayStreak = 0; // сколько раз подряд нажали «Посмотреть ещё раз»
   let playCaption = ''; // подпись, которая появится после загрузки
 
-  // каждый показ — случайный ролик, но не тот же самый, что был до этого
+  // каждый показ — случайный ролик с учётом шансов, но не тот же самый, что был до этого
   function pickVideoSource() {
     const pool = VIDEO_SOURCES.filter((src) => src !== currentSource);
     const list = pool.length ? pool : VIDEO_SOURCES;
-    return list[Math.floor(Math.random() * list.length)];
+    let total = 0;
+    for (const src of list) total += VIDEO_WEIGHTS[src] || 0;
+    if (total <= 0) return list[Math.floor(Math.random() * list.length)];
+
+    // если один из роликов исключён (только что был), шансы оставшихся пересчитываются пропорционально
+    let roll = Math.random() * total;
+    for (const src of list) {
+      roll -= VIDEO_WEIGHTS[src] || 0;
+      if (roll < 0) return src;
+    }
+    return list[list.length - 1];
   }
 
   function prepareVideo(src) {
