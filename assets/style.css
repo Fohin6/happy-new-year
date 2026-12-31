@@ -43,6 +43,11 @@ body {
 
 ::selection { background: var(--green); color: #000000; }
 
+/* на ПК курсор скрыт по всей странице, а не только над видео */
+@media (hover: hover) and (pointer: fine) {
+  html, body, body * { cursor: none !important; }
+}
+
 .sprite {
   position: absolute;
   width: 0;
@@ -205,9 +210,7 @@ body {
   isolation: isolate;
 }
 
-/* экран не показывает элементов управления и курсора */
-.screen.playing { cursor: none; }
-
+/* экран не показывает элементов управления; клики по кадру — пауза/продолжить */
 .screen video {
   position: absolute;
   inset: 0;
@@ -219,7 +222,6 @@ body {
   opacity: 0;
   transition: opacity 0.35s ease;
   pointer-events: none;
-  cursor: none;
 }
 
 .screen.started video { opacity: 1; }
