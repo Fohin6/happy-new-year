@@ -46,7 +46,6 @@ body {
 
 ::selection { background: var(--green); color: #000000; }
 
-
 .sprite {
   position: absolute;
   width: 0;
