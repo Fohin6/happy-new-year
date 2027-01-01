@@ -46,10 +46,6 @@ body {
 
 ::selection { background: var(--green); color: #000000; }
 
-/* на ПК курсор скрывается по всей странице только после открытия подарка */
-@media (hover: hover) and (pointer: fine) {
-  body.cursor-hidden, body.cursor-hidden * { cursor: none !important; }
-}
 
 .sprite {
   position: absolute;
